@@ -361,80 +361,88 @@
 .hero-orbit {
     position: absolute;
     border-radius: 9999px;
-    border: 1px solid rgba(139, 92, 246, 0.16);
+    border: 1px solid rgba(167, 139, 250, 0.2);
     pointer-events: none;
 }
 
 .hero-orbit-lg {
-    left: 48%;
-    bottom: -19rem;
+    left: 46%;
+    bottom: -16rem;
     width: 44rem;
     height: 44rem;
 }
 
 .hero-orbit-sm {
-    left: 58%;
-    bottom: -5rem;
-    width: 24rem;
-    height: 24rem;
-    border-color: rgba(167, 139, 250, 0.12);
+    left: 56%;
+    bottom: -4rem;
+    width: 26rem;
+    height: 26rem;
+    border-color: rgba(167, 139, 250, 0.14);
 }
 
 .hero-orbit-dot {
     position: absolute;
-    height: 0.5rem;
-    width: 0.5rem;
+    height: 0.45rem;
+    width: 0.45rem;
     border-radius: 9999px;
-    background: #a78bfa;
-    box-shadow: 0 0 18px rgba(167, 139, 250, 0.9);
+    background: #c4b5fd;
+    box-shadow: 0 0 18px rgba(167, 139, 250, 0.95);
 }
 
 .hero-orbit-dot-a {
-    left: 57%;
-    bottom: 30%;
+    left: 51%;
+    bottom: 26%;
 }
 
 .hero-orbit-dot-b {
-    left: 72%;
-    bottom: 9%;
-    height: 0.375rem;
-    width: 0.375rem;
+    left: 55%;
+    bottom: 10%;
+    height: 0.35rem;
+    width: 0.35rem;
 }
 
 .hero-orbit-dot-c {
-    left: 64%;
-    bottom: 52%;
+    left: 61%;
+    bottom: 58%;
     height: 0.3125rem;
     width: 0.3125rem;
-    opacity: 0.7;
+    opacity: 0.75;
 }
 
 .hero-photo-blob {
     position: absolute;
-    inset: 10% 5% 0;
-    border-radius: 2.75rem;
-    background: linear-gradient(150deg, rgba(124, 58, 237, 0.9) 0%, rgba(88, 28, 135, 0.6) 45%, rgba(30, 27, 75, 0.05) 100%);
-    filter: blur(3px);
-    opacity: 0.9;
+    z-index: 1;
+    width: 74%;
+    height: 72%;
+    bottom: 2%;
+    left: 8%;
+    border-radius: 2.25rem;
+    background: linear-gradient(145deg, rgba(139, 92, 246, 0.92) 0%, rgba(109, 40, 217, 0.7) 48%, rgba(46, 16, 101, 0.12) 100%);
+    transform: perspective(900px) rotateY(-16deg) rotate(-10deg) skewX(-6deg);
+    box-shadow: 0 0 70px rgba(124, 58, 237, 0.42);
+    filter: drop-shadow(0 24px 48px rgba(109, 40, 217, 0.38));
+    opacity: 0.95;
 }
 
 .hero-photo-frame {
     position: relative;
     z-index: 10;
-    overflow: hidden;
-    border-radius: 2.75rem;
-    border: 1px solid rgba(167, 139, 250, 0.14);
-    background: linear-gradient(180deg, rgba(139, 92, 246, 0.14), rgba(15, 10, 40, 0));
-    -webkit-mask-image: linear-gradient(to bottom, #000 76%, rgba(0, 0, 0, 0) 100%);
-    mask-image: linear-gradient(to bottom, #000 76%, rgba(0, 0, 0, 0) 100%);
+    overflow: visible;
+    border-radius: 0;
+    border: none;
+    background: transparent;
+    -webkit-mask-image: linear-gradient(to bottom, #000 80%, rgba(0, 0, 0, 0) 100%);
+    mask-image: linear-gradient(to bottom, #000 80%, rgba(0, 0, 0, 0) 100%);
 }
 
 .hero-photo {
     display: block;
     width: 100%;
+    max-width: 420px;
     height: auto;
-    padding-top: 0.5rem;
-    filter: drop-shadow(0 28px 60px rgba(76, 29, 149, 0.55));
+    margin: 0 auto;
+    padding-top: 0.25rem;
+    filter: drop-shadow(0 24px 52px rgba(76, 29, 149, 0.55));
 }
 
 .hero-tech-tile {
@@ -443,45 +451,86 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 3.25rem;
-    width: 3.25rem;
+    height: 3.5rem;
+    width: 3.5rem;
     border-radius: 1rem;
-    border: 1px solid rgba(167, 139, 250, 0.25);
-    background: rgba(17, 12, 40, 0.72);
-    box-shadow: 0 18px 40px rgba(76, 29, 149, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    backdrop-filter: blur(12px);
-    animation: heroTechFloat 6s ease-in-out infinite alternate;
+    border: 1px solid rgba(167, 139, 250, 0.28);
+    background: rgba(19, 14, 44, 0.86);
+    box-shadow:
+        0 20px 45px rgba(8, 4, 24, 0.65),
+        0 0 24px rgba(139, 92, 246, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(14px);
+    transform: rotate(var(--tile-rotate, 0deg));
+    will-change: transform;
+    animation: heroTechFloat 3.8s ease-in-out infinite alternate;
 }
 
 .hero-tech-tile-laravel {
-    animation-delay: 0.8s;
+    height: 4rem;
+    width: 4rem;
+    border: 1.5px solid rgba(255, 75, 58, 0.65);
+    background: rgba(15, 10, 36, 0.92);
+    box-shadow:
+        0 0 0 1px rgba(255, 75, 58, 0.25),
+        0 0 22px 2px rgba(255, 45, 32, 0.48),
+        0 0 46px 6px rgba(139, 92, 246, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    animation:
+        heroTechFloat 4.2s ease-in-out 0.6s infinite alternate,
+        heroLaravelGlow 2.8s ease-in-out infinite alternate;
+}
+
+.hero-tech-tile-laravel svg,
+.hero-tech-tile-laravel img {
+    filter: drop-shadow(0 0 10px rgba(255, 59, 47, 0.85));
 }
 
 .hero-tech-tile-node {
-    animation-delay: 1.6s;
+    animation-delay: 1.2s;
 }
 
 .hero-tech-tile-code {
-    left: -1rem;
-    top: 1.75rem;
+    --tile-rotate: -12deg;
+    left: 0;
+    top: 14%;
 }
 
 .hero-tech-tile-laravel {
-    right: -1.5rem;
-    top: 24%;
+    --tile-rotate: 10deg;
+    right: -0.75rem;
+    top: 34%;
 }
 
 .hero-tech-tile-node {
-    right: -1.75rem;
-    bottom: 22%;
+    --tile-rotate: -6deg;
+    right: 0;
+    bottom: 20%;
 }
 
 @keyframes heroTechFloat {
     from {
-        transform: translate3d(0, 0, 0);
+        transform: translate3d(0, 0, 0) rotate(var(--tile-rotate, 0deg));
     }
     to {
-        transform: translate3d(0, -10px, 0);
+        transform: translate3d(0, -14px, 0) rotate(calc(var(--tile-rotate, 0deg) + 3deg));
+    }
+}
+
+@keyframes heroLaravelGlow {
+    from {
+        box-shadow:
+            0 0 0 1px rgba(255, 75, 58, 0.25),
+            0 0 18px 2px rgba(255, 45, 32, 0.42),
+            0 0 40px 4px rgba(139, 92, 246, 0.3),
+            inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    to {
+        box-shadow:
+            0 0 0 2px rgba(255, 75, 58, 0.45),
+            0 0 30px 4px rgba(255, 45, 32, 0.68),
+            0 0 60px 8px rgba(168, 85, 247, 0.45),
+            inset 0 1px 0 rgba(255, 255, 255, 0.18);
     }
 }
 
@@ -521,20 +570,25 @@
 
 @media (min-width: 640px) {
     .hero-tech-tile {
-        height: 4.5rem;
-        width: 4.5rem;
-    }
-
-    .hero-tech-tile-code {
-        left: -1.75rem;
+        height: 4.25rem;
+        width: 4.25rem;
     }
 
     .hero-tech-tile-laravel {
-        right: -2rem;
+        height: 4.85rem;
+        width: 4.85rem;
+    }
+
+    .hero-tech-tile-code {
+        left: -0.5rem;
+    }
+
+    .hero-tech-tile-laravel {
+        right: -1rem;
     }
 
     .hero-tech-tile-node {
-        right: -2rem;
+        right: -0.5rem;
     }
 }
 
@@ -542,6 +596,6 @@
     .hero-tech-tile,
     .hero-mouse::after {
         animation: none !important;
-        transform: none !important;
+        transform: rotate(var(--tile-rotate, 0deg)) !important;
     }
 }

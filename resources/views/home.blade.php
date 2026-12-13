@@ -173,7 +173,7 @@
             $tagline = $profile['tagline'] ?? 'Building digital experiences through clean code, thoughtful architecture, and practical solutions.';
             $portfolioEmail = config('portfolio.social.email');
         @endphp
-        <section class="hero-container relative overflow-hidden -mt-12 pt-12 pb-20 bg-gradient-to-br from-[#070314] via-[#0a0522] to-[#140a33] text-slate-100" data-hero-section>
+        <section class="hero-container relative overflow-hidden -mt-12 pt-2 pb-8 sm:pt-3 sm:pb-10 bg-gradient-to-br from-[#070314] via-[#0a0522] to-[#140a33] text-slate-100" data-hero-section>
             {{-- Ambient glow + orbit decorations --}}
             <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
                 <div class="hero-ambient-primary absolute -left-24 top-8 h-80 w-80 rounded-full sm:h-[26rem] sm:w-[26rem]"></div>
@@ -186,12 +186,12 @@
                 <span class="hero-orbit-dot hero-orbit-dot-c"></span>
             </div>
 
-            <div class="relative z-10 mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
-                <div class="grid grid-cols-1 items-center gap-14 lg:grid-cols-12">
+            <div class="relative z-10 mx-auto max-w-7xl px-4 pt-2 pb-4 sm:px-6 sm:pt-3 sm:pb-5 lg:px-8 lg:pt-4 lg:pb-6">
+                <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
                     {{-- Left Column: Intro, Headline, Meta, CTAs --}}
                     <div class="hero-content min-w-0 text-center lg:col-span-7 lg:text-left">
-                        <span class="hero-fade-in-up hero-delay-0 inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-4 py-1.5 text-xs font-semibold text-violet-200">
-                            <span class="h-2 w-2 rounded-full bg-violet-400"></span>
+                        <span class="hero-fade-in-up hero-delay-0 inline-flex items-center gap-2.5 rounded-full border border-violet-500/30 bg-violet-500/10 px-4 py-1.5 text-xs font-semibold text-violet-200 backdrop-blur-sm">
+                            <span class="h-2.5 w-2.5 rounded-full bg-gradient-to-tr from-indigo-600 via-violet-400 to-white shadow-[0_0_10px_rgba(167,139,250,0.85)]"></span>
                             {{ __('About Me') }}
                         </span>
 
@@ -204,10 +204,6 @@
                                 @endif
                             </span>
                         </h1>
-
-                        <p class="mt-4 text-sm font-semibold uppercase tracking-[0.2em] text-violet-300">
-                            {{ __(config('portfolio.profile.role', 'Web Developer & Software Engineer')) }}.
-                        </p>
 
                         <p class="hero-fade-in-up hero-delay-250 mx-auto mt-6 max-w-xl text-base font-normal leading-relaxed text-slate-300 sm:text-lg lg:mx-0">
                             {{ __($tagline) }}
@@ -240,7 +236,7 @@
                         {{-- Call to Action --}}
                         <div class="hero-fade-in-up hero-delay-350 mt-9 flex flex-col items-stretch justify-center gap-3.5 sm:flex-row sm:items-center lg:justify-start">
                             <a href="{{ route('contact') }}"
-                               class="group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-violet-900/40 transition hover:from-violet-500 hover:to-indigo-500">
+                               class="group inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-violet-600 to-indigo-600 px-7 py-3.5 text-sm font-semibold text-white shadow-[0_10px_30px_rgba(124,58,237,0.45)] transition hover:from-violet-500 hover:to-indigo-500">
                                 <x-heroicon-o-paper-airplane class="h-4 w-4" aria-hidden="true" />
                                 <span>{{ __("Let's Talk") }}</span>
                                 <svg class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -252,7 +248,7 @@
                                 <a href="{{ $cvUrl }}"
                                    target="_blank"
                                    rel="noopener noreferrer"
-                                   class="inline-flex items-center justify-center gap-2 rounded-xl border border-violet-500/40 bg-white/5 px-7 py-3.5 text-sm font-semibold text-slate-100 backdrop-blur transition hover:border-violet-400/70 hover:bg-violet-500/10">
+                                   class="inline-flex items-center justify-center gap-2 rounded-full border border-violet-500/40 bg-white/5 px-7 py-3.5 text-sm font-semibold text-slate-100 backdrop-blur transition hover:border-violet-400/70 hover:bg-violet-500/10">
                                     <x-heroicon-o-arrow-down-tray class="h-4 w-4" aria-hidden="true" />
                                     <span>{{ __('Download CV') }}</span>
                                 </a>
@@ -262,7 +258,7 @@
 
                     {{-- Right Column: Portrait with Floating Tech Tiles --}}
                     <div class="hero-visual relative mx-auto w-full max-w-md lg:col-span-5 lg:max-w-none">
-                        <div class="hero-illustration hero-illustration-float relative">
+                        <div class="hero-illustration hero-illustration-float relative flex items-end justify-center pt-0">
                             <div class="hero-photo-blob" aria-hidden="true"></div>
 
                             <div class="hero-photo-frame">
@@ -276,25 +272,30 @@
 
                             {{-- Floating decorative tiles --}}
                             <div class="hero-tech-tile hero-tech-tile-code" aria-hidden="true">
-                                <x-heroicon-o-code-bracket class="h-6 w-6 text-violet-300 sm:h-9 sm:w-9" />
+                                <x-heroicon-o-code-bracket class="h-7 w-7 text-violet-400 sm:h-8 sm:w-8" />
                             </div>
 
                             <div class="hero-tech-tile hero-tech-tile-laravel" aria-hidden="true">
-                                <img src="{{ asset('images/tech/laravel.svg') }}" alt="" width="28" height="28" class="h-8 w-8 object-contain sm:h-10 sm:w-10">
+                                <svg viewBox="0 0 50 52" class="h-9 w-9 sm:h-11 sm:w-11" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M49.626 11.564a.809.809 0 0 1 .028.209v10.972a.8.8 0 0 1-.402.694l-9.209 5.302V39.25c0 .286-.152.55-.4.694L20.42 51.01c-.044.025-.092.041-.14.058-.018.006-.035.017-.054.022a.805.805 0 0 1-.41 0c-.022-.006-.042-.018-.063-.026-.044-.016-.09-.03-.132-.054L.402 39.944A.801.801 0 0 1 0 39.25V6.334c0-.072.01-.142.028-.21.006-.023.02-.044.028-.067.015-.042.029-.085.051-.124.015-.026.037-.047.055-.071.023-.032.044-.065.072-.093.023-.022.052-.038.077-.058.03-.023.058-.05.091-.069h.001L9.612.33a.804.804 0 0 1 .803 0l9.208 5.311h.002c.033.02.061.045.091.069.026.02.054.036.077.058.028.028.049.06.072.093.018.024.04.045.055.071.022.04.036.082.051.124.009.023.022.044.028.068a.809.809 0 0 1 .028.209v20.559l7.605-4.38V11.773c0-.072.01-.142.028-.21.007-.023.02-.044.028-.067.015-.042.029-.085.052-.124.014-.026.036-.047.054-.071.023-.032.044-.065.072-.093.023-.022.052-.038.077-.058.03-.024.058-.05.091-.069h.002l9.208-5.311a.804.804 0 0 1 .803 0l9.208 5.311c.033.02.061.045.091.069.026.02.054.036.077.058.028.028.05.06.072.093.018.024.04.045.055.071.022.04.036.082.051.124.009.023.022.044.028.068Zm-1.577 10.72V13.16l-3.337 1.922-4.267 2.457v9.124l7.604-4.38Zm-9.208 16.504V29.66l-4.201 2.4-13.816 7.892v9.216l18.017-10.38ZM1.605 7.721v31.066l17.614 10.149v-9.214L10.01 34.51c-.002 0-.002-.001-.003-.002l-.002-.001c-.032-.019-.06-.044-.089-.067-.026-.02-.055-.036-.078-.059-.001 0-.002 0-.002-.001-.027-.027-.047-.059-.07-.09-.019-.025-.041-.047-.057-.074h-.001c-.02-.036-.033-.076-.047-.114-.01-.026-.024-.05-.03-.076-.018-.067-.028-.137-.028-.208V12.345l-4.267-2.457-3.337-1.922Zm8.409-5.768L2.411 6.335l7.603 4.38 7.602-4.38-7.602-4.382Zm4.675 30.894 3.732-2.15V9.112l-3.337 1.922-4.267 2.457v19.893l3.872 2.23v-.767ZM38.84 7.394l-7.603 4.38 7.603 4.381 7.603-4.381-7.603-4.38Zm-8.407 15.146 7.604 4.38v-9.124l-4.267-2.457-3.337-1.922v9.123ZM20.016 38.58l13.663-7.805 4.349-2.485-7.603-4.379-9.193 5.293-.008.005-10.793 6.214 9.585 3.157Z" fill="#FF3B2F"/>
+                                </svg>
                             </div>
 
                             <div class="hero-tech-tile hero-tech-tile-node" aria-hidden="true">
-                                <img src="{{ asset('images/tech/nodejs.svg') }}" alt="" width="28" height="28" class="h-8 w-8 object-contain sm:h-10 sm:w-10">
+                                <svg viewBox="0 0 24 24" class="h-7 w-7 sm:h-8 sm:w-8" fill="none">
+                                    <path d="M12 2L20.66 7V17L12 22L3.34 17V7L12 2Z" stroke="#84cc16" stroke-width="1.8" fill="#84cc16" fill-opacity="0.16" />
+                                    <text x="12" y="15" text-anchor="middle" fill="#a3e635" font-size="8.5" font-weight="800" font-family="ui-sans-serif, system-ui, sans-serif">JS</text>
+                                </svg>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 {{-- Scroll Hint --}}
-                <div class="hero-fade-in-up hero-delay-450 mt-12 flex items-center justify-center gap-3 text-[11px] font-semibold uppercase tracking-[0.3em] text-slate-500 lg:justify-start">
+                <div class="hero-fade-in-up hero-delay-450 mt-6 flex items-center justify-center gap-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-slate-400 lg:mt-4 lg:justify-start">
                     <span class="hero-mouse" aria-hidden="true"></span>
                     <span>{{ __('Scroll to explore') }}</span>
-                    <span class="h-px w-16 bg-gradient-to-r from-violet-500/60 to-transparent" aria-hidden="true"></span>
+                    <span class="h-px w-20 bg-gradient-to-r from-violet-500/60 to-transparent" aria-hidden="true"></span>
                 </div>
             </div>
         </section>

@@ -58,7 +58,7 @@
                             };
                         @endphp
                         <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium {{ $statusClasses }}">
-                            {{ ucfirst(str_replace('_', ' ', $project->status)) }}
+                            {{ __(ucfirst(str_replace('_', ' ', $project->status))) }}
                         </span>
 
                         @if ($project->featured)

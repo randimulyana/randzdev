@@ -77,6 +77,41 @@ class Project extends Model
     }
 
     /**
+     * Resolve the application screenshot or thumbnail path for public showcase cards.
+     */
+    public function screenshotUrl(): string
+    {
+        $thumbnail = is_string($this->thumbnail) ? trim($this->thumbnail) : '';
+        $isGeneratedProjectSvg = str_starts_with($thumbnail, '/images/projects/') && str_ends_with($thumbnail, '.svg');
+
+        if ($thumbnail !== '' && ! $isGeneratedProjectSvg) {
+            return $thumbnail;
+        }
+
+        $safeSlug = basename((string) $this->slug);
+
+        if ($safeSlug !== '') {
+            foreach (['webp', 'png', 'jpg', 'jpeg'] as $extension) {
+                $relative = "images/projects/{$safeSlug}.{$extension}";
+
+                if (file_exists(public_path($relative))) {
+                    return '/'.$relative;
+                }
+            }
+        }
+
+        if ($thumbnail !== '') {
+            return $thumbnail;
+        }
+
+        if ($safeSlug !== '' && file_exists(public_path("images/projects/{$safeSlug}.svg"))) {
+            return "/images/projects/{$safeSlug}.svg";
+        }
+
+        return '/images/projects/screenshot-placeholder.svg';
+    }
+
+    /**
      * Scope a query to only include published projects.
      *
      * @param  Builder<Project>  $query

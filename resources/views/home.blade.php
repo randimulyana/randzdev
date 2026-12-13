@@ -1,63 +1,301 @@
 <x-public-layout>
-    <x-slot:title>{!! config('portfolio.profile.name', 'Randi') !!} — {!! config('portfolio.profile.role', 'Web Developer & Builder') !!}</x-slot:title>
-    <x-slot:metaDescription>{{ config('portfolio.profile.headline', 'I build web applications and document what I learn about programming.') }}</x-slot:metaDescription>
+    <x-slot:title>{!! config('portfolio.profile.name', 'Randi') !!} — {!! __(config('portfolio.profile.role', 'Web Developer & Software Engineer')) !!}</x-slot:title>
+    <x-slot:metaDescription>{{ __(config('portfolio.profile.headline', 'I develop functional web applications, build backend systems, and solve real-world problems through practical software solutions.')) }}</x-slot:metaDescription>
     <x-slot:canonicalUrl>{{ route('home') }}</x-slot:canonicalUrl>
+
+    @pushOnce('head-scripts')
+        <script data-hero-init>
+            (function() {
+                try {
+                    if (! window.matchMedia || ! window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                        document.documentElement.classList.add('hero-pending');
+                        setTimeout(function() {
+                            document.documentElement.classList.remove('hero-pending');
+                        }, 450);
+                    }
+                } catch (_) {}
+            })();
+        </script>
+    @endPushOnce
+
+    @php
+        $trackPalettes = [
+            'sky' => [
+                'bar' => 'bg-sky-500 dark:bg-sky-400',
+                'iconWrap' => 'bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 border-sky-200 dark:border-sky-800/60',
+                'badge' => 'bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800',
+                'roadmapBox' => 'bg-sky-50/70 dark:bg-sky-950/30 border-sky-100 dark:border-sky-900/50',
+                'stepActive' => 'bg-sky-500 dark:bg-sky-400',
+                'stepInactive' => 'bg-sky-200 dark:bg-sky-900/70',
+                'link' => 'text-sky-700 dark:text-sky-400 hover:text-sky-800 dark:hover:text-sky-300',
+                'titleHover' => 'hover:text-sky-600 dark:hover:text-sky-400',
+            ],
+            'emerald' => [
+                'bar' => 'bg-emerald-500 dark:bg-emerald-400',
+                'iconWrap' => 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/60',
+                'badge' => 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
+                'roadmapBox' => 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-100 dark:border-emerald-900/50',
+                'stepActive' => 'bg-emerald-500 dark:bg-emerald-400',
+                'stepInactive' => 'bg-emerald-200 dark:bg-emerald-900/70',
+                'link' => 'text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300',
+                'titleHover' => 'hover:text-emerald-600 dark:hover:text-emerald-400',
+            ],
+            'teal' => [
+                'bar' => 'bg-teal-500 dark:bg-teal-400',
+                'iconWrap' => 'bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 border-teal-200 dark:border-teal-800/60',
+                'badge' => 'bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border-teal-200 dark:border-teal-800',
+                'roadmapBox' => 'bg-teal-50/70 dark:bg-teal-950/30 border-teal-100 dark:border-teal-900/50',
+                'stepActive' => 'bg-teal-500 dark:bg-teal-400',
+                'stepInactive' => 'bg-teal-200 dark:bg-teal-900/70',
+                'link' => 'text-teal-700 dark:text-teal-400 hover:text-teal-800 dark:hover:text-teal-300',
+                'titleHover' => 'hover:text-teal-600 dark:hover:text-teal-400',
+            ],
+            'blue' => [
+                'bar' => 'bg-blue-500 dark:bg-blue-400',
+                'iconWrap' => 'bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-800/60',
+                'badge' => 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800',
+                'roadmapBox' => 'bg-blue-50/70 dark:bg-blue-950/30 border-blue-100 dark:border-blue-900/50',
+                'stepActive' => 'bg-blue-500 dark:bg-blue-400',
+                'stepInactive' => 'bg-blue-200 dark:bg-blue-900/70',
+                'link' => 'text-blue-700 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300',
+                'titleHover' => 'hover:text-blue-600 dark:hover:text-blue-400',
+            ],
+        ];
+
+        $resolveTrackStyle = static function (\App\Models\LearningPath $path, int $index) use ($trackPalettes): array {
+            $slug = strtolower((string) $path->slug);
+            $key = match (true) {
+                str_contains($slug, 'laravel') => 'sky',
+                str_contains($slug, 'php') => 'emerald',
+                str_contains($slug, 'git') || str_contains($slug, 'workflow') || str_contains($slug, 'devops') => 'teal',
+                default => ['sky', 'emerald', 'teal', 'blue'][$index % 4],
+            };
+
+            $icon = match (true) {
+                str_contains($slug, 'git') || str_contains($slug, 'workflow') => 'branch',
+                str_contains($slug, 'php') => 'code',
+                default => 'layers',
+            };
+
+            return [
+                'theme' => $trackPalettes[$key],
+                'icon' => $icon,
+            ];
+        };
+
+        $articlePalettes = [
+            'blue' => [
+                'borderTop' => 'border-t-blue-600 dark:border-t-blue-500',
+                'header' => 'bg-blue-50 dark:bg-blue-950/40 border-b border-blue-100 dark:border-blue-900/50',
+                'pill' => 'bg-blue-600 dark:bg-blue-500 text-white',
+                'meta' => 'text-blue-700 dark:text-blue-300',
+                'link' => 'text-blue-700 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300',
+                'titleHover' => 'hover:text-blue-600 dark:hover:text-blue-400',
+            ],
+            'emerald' => [
+                'borderTop' => 'border-t-emerald-600 dark:border-t-emerald-500',
+                'header' => 'bg-emerald-50 dark:bg-emerald-950/40 border-b border-emerald-100 dark:border-emerald-900/50',
+                'pill' => 'bg-emerald-600 dark:bg-emerald-500 text-white',
+                'meta' => 'text-emerald-700 dark:text-emerald-300',
+                'link' => 'text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300',
+                'titleHover' => 'hover:text-emerald-600 dark:hover:text-emerald-400',
+            ],
+            'cyan' => [
+                'borderTop' => 'border-t-cyan-600 dark:border-t-cyan-500',
+                'header' => 'bg-cyan-50 dark:bg-cyan-950/40 border-b border-cyan-100 dark:border-cyan-900/50',
+                'pill' => 'bg-cyan-600 dark:bg-cyan-500 text-white',
+                'meta' => 'text-cyan-700 dark:text-cyan-300',
+                'link' => 'text-cyan-700 dark:text-cyan-400 hover:text-cyan-800 dark:hover:text-cyan-300',
+                'titleHover' => 'hover:text-cyan-600 dark:hover:text-cyan-400',
+            ],
+            'teal' => [
+                'borderTop' => 'border-t-teal-600 dark:border-t-teal-500',
+                'header' => 'bg-teal-50 dark:bg-teal-950/40 border-b border-teal-100 dark:border-teal-900/50',
+                'pill' => 'bg-teal-600 dark:bg-teal-500 text-white',
+                'meta' => 'text-teal-700 dark:text-teal-300',
+                'link' => 'text-teal-700 dark:text-teal-400 hover:text-teal-800 dark:hover:text-teal-300',
+                'titleHover' => 'hover:text-teal-600 dark:hover:text-teal-400',
+            ],
+            'indigo' => [
+                'borderTop' => 'border-t-indigo-600 dark:border-t-indigo-500',
+                'header' => 'bg-indigo-50 dark:bg-indigo-950/40 border-b border-indigo-100 dark:border-indigo-900/50',
+                'pill' => 'bg-indigo-600 dark:bg-indigo-500 text-white',
+                'meta' => 'text-indigo-700 dark:text-indigo-300',
+                'link' => 'text-indigo-700 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300',
+                'titleHover' => 'hover:text-indigo-600 dark:hover:text-indigo-400',
+            ],
+            'rose' => [
+                'borderTop' => 'border-t-rose-600 dark:border-t-rose-500',
+                'header' => 'bg-rose-50 dark:bg-rose-950/40 border-b border-rose-100 dark:border-rose-900/50',
+                'pill' => 'bg-rose-600 dark:bg-rose-500 text-white',
+                'meta' => 'text-rose-700 dark:text-rose-300',
+                'link' => 'text-rose-700 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-300',
+                'titleHover' => 'hover:text-rose-600 dark:hover:text-rose-400',
+            ],
+        ];
+
+        $resolveArticleTheme = static function (\App\Models\Post $post, int $index) use ($articlePalettes): array {
+            $categoryNeedle = strtolower(trim(($post->category?->slug ?? '') . ' ' . ($post->category?->name ?? '')));
+            $tagNeedles = $post->tags->pluck('slug')->merge($post->tags->pluck('name'))->implode(' ');
+            $combined = trim($categoryNeedle . ' ' . strtolower($tagNeedles));
+
+            $key = match (true) {
+                str_contains($categoryNeedle, 'laravel') => 'blue',
+                str_contains($categoryNeedle, 'database') || str_contains($categoryNeedle, 'sql') => 'emerald',
+                str_contains($categoryNeedle, 'frontend') || str_contains($categoryNeedle, 'ui') => 'cyan',
+                str_contains($categoryNeedle, 'devops') || str_contains($categoryNeedle, 'git') => 'teal',
+                str_contains($categoryNeedle, 'php') => 'indigo',
+                str_contains($combined, 'database') || str_contains($combined, 'sql') || str_contains($combined, 'mysql') || str_contains($combined, 'eloquent') => 'emerald',
+                str_contains($combined, 'laravel') => 'blue',
+                str_contains($combined, 'tailwind') || str_contains($combined, 'frontend') || str_contains($combined, 'css') || str_contains($combined, 'alpine') => 'cyan',
+                str_contains($combined, 'docker') || str_contains($combined, 'deployment') || str_contains($combined, 'git') => 'teal',
+                str_contains($combined, 'security') => 'rose',
+                str_contains($combined, 'php') || str_contains($combined, 'testing') => 'indigo',
+                default => ['blue', 'emerald', 'cyan', 'indigo', 'teal'][$index % 5],
+            };
+
+            return $articlePalettes[$key];
+        };
+    @endphp
 
     <div class="py-12 space-y-20">
         {{-- 1. Hero Section --}}
-        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="py-12 sm:py-20 lg:py-24 text-center max-w-4xl mx-auto space-y-8">
-                <div class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-900/50">
-                    {{ config('portfolio.profile.role', 'Web Developer & Builder') }}
-                </div>
+        @php
+            $profile = config('portfolio.profile', []);
+            $rawCvUrl = $profile['cv_url'] ?? null;
+            $cvUrl = is_string($rawCvUrl) ? trim($rawCvUrl) : '';
+            $hasValidCvUrl = $cvUrl !== '' && \Illuminate\Support\Str::startsWith($cvUrl, ['http://', 'https://', '/']);
+            $openToWork = (bool) ($profile['open_to_work'] ?? false);
+            $fullName = trim((string) ($profile['name'] ?? 'Randi Mulyana'));
+            $nameParts = preg_split('/\s+/', $fullName, 2) ?: [$fullName];
+            $firstName = $nameParts[0] ?? $fullName;
+            $lastName = $nameParts[1] ?? '';
+            $tagline = $profile['tagline'] ?? 'Building digital experiences through clean code, thoughtful architecture, and practical solutions.';
+            $portfolioEmail = config('portfolio.social.email');
+        @endphp
+        <section class="hero-container relative overflow-hidden -mt-12 pt-12 pb-20 bg-gradient-to-br from-[#070314] via-[#0a0522] to-[#140a33] text-slate-100" data-hero-section>
+            {{-- Ambient glow + orbit decorations --}}
+            <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+                <div class="hero-ambient-primary absolute -left-24 top-8 h-80 w-80 rounded-full sm:h-[26rem] sm:w-[26rem]"></div>
+                <div class="hero-ambient-secondary absolute -right-10 top-24 h-72 w-72 rounded-full sm:h-[24rem] sm:w-[24rem]"></div>
 
-                <h1 class="text-4xl sm:text-6xl font-extrabold text-gray-900 dark:text-white tracking-tight leading-tight">
-                    {{ __('Hi, I\'m') }} <span class="text-indigo-600 dark:text-indigo-400">{{ config('portfolio.profile.name', 'Randi') }}</span>.
-                </h1>
+                <div class="hero-orbit hero-orbit-lg"></div>
+                <div class="hero-orbit hero-orbit-sm"></div>
+                <span class="hero-orbit-dot hero-orbit-dot-a"></span>
+                <span class="hero-orbit-dot hero-orbit-dot-b"></span>
+                <span class="hero-orbit-dot hero-orbit-dot-c"></span>
+            </div>
 
-                <p class="text-lg sm:text-2xl text-gray-600 dark:text-gray-300 font-normal leading-relaxed max-w-2xl mx-auto">
-                    {{ config('portfolio.profile.headline', 'I build web applications and document what I learn about programming.') }}
-                </p>
+            <div class="relative z-10 mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
+                <div class="grid grid-cols-1 items-center gap-14 lg:grid-cols-12">
+                    {{-- Left Column: Intro, Headline, Meta, CTAs --}}
+                    <div class="hero-content min-w-0 text-center lg:col-span-7 lg:text-left">
+                        <span class="hero-fade-in-up hero-delay-0 inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-4 py-1.5 text-xs font-semibold text-violet-200">
+                            <span class="h-2 w-2 rounded-full bg-violet-400"></span>
+                            {{ __('About Me') }}
+                        </span>
 
-                {{-- Hero CTAs --}}
-                <div class="flex flex-wrap items-center justify-center gap-4 pt-4">
-                    <a href="{{ route('projects.index') }}"
-                       class="inline-flex items-center px-6 py-3.5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-xl text-sm font-semibold shadow hover:bg-gray-800 dark:hover:bg-gray-100 transition">
-                        <span>{{ __('View Projects') }}</span>
-                        <svg class="ml-2 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                        </svg>
-                    </a>
+                        <h1 class="hero-fade-in-up hero-delay-150 mt-6 text-5xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl xl:text-7xl">
+                            <span class="block text-slate-100">{{ __("Hi, I'm") }}</span>
+                            <span class="mt-1 block">
+                                <span class="text-white">{{ $firstName }}</span>
+                                @if ($lastName !== '')
+                                    <span class="bg-gradient-to-r from-violet-400 via-purple-400 to-indigo-400 bg-clip-text text-transparent">{{ $lastName }}</span>
+                                @endif
+                            </span>
+                        </h1>
 
-                    <a href="{{ route('learn.index') }}"
-                       class="inline-flex items-center px-6 py-3.5 bg-indigo-600 dark:bg-indigo-500 text-white rounded-xl text-sm font-semibold shadow hover:bg-indigo-700 dark:hover:bg-indigo-600 transition">
-                        <span>{{ __('Start Learning') }}</span>
-                        <svg class="ml-2 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                        </svg>
-                    </a>
-                </div>
+                        <p class="mt-4 text-sm font-semibold uppercase tracking-[0.2em] text-violet-300">
+                            {{ __(config('portfolio.profile.role', 'Web Developer & Software Engineer')) }}.
+                        </p>
 
-                {{-- Social Links --}}
-                @if (config('portfolio.social'))
-                    <div class="flex items-center justify-center space-x-6 pt-4 text-sm text-gray-500 dark:text-gray-400">
-                        @if (! empty(config('portfolio.social.github')))
-                            <a href="{{ config('portfolio.social.github') }}" target="_blank" rel="noopener noreferrer" class="hover:text-gray-900 dark:hover:text-white transition font-medium">
-                                {{ __('GitHub') }}
+                        <p class="hero-fade-in-up hero-delay-250 mx-auto mt-6 max-w-xl text-base font-normal leading-relaxed text-slate-300 sm:text-lg lg:mx-0">
+                            {{ __($tagline) }}
+                        </p>
+
+                        {{-- Meta Row: Location, Email, Availability --}}
+                        <div class="hero-fade-in-up hero-delay-300 mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm text-slate-300 lg:justify-start">
+                            @if (! empty($profile['location']))
+                                <span class="inline-flex items-center gap-2">
+                                    <x-heroicon-o-map-pin class="h-4 w-4 text-violet-400" aria-hidden="true" />
+                                    <span>{{ __($profile['location']) }}</span>
+                                </span>
+                            @endif
+
+                            @if (! empty($portfolioEmail))
+                                <a href="mailto:{{ $portfolioEmail }}" class="inline-flex items-center gap-2 transition hover:text-white">
+                                    <x-heroicon-o-envelope class="h-4 w-4 text-violet-400" aria-hidden="true" />
+                                    <span>{{ $portfolioEmail }}</span>
+                                </a>
+                            @endif
+
+                            @if ($openToWork)
+                                <span class="inline-flex items-center gap-2">
+                                    <span class="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.9)]" aria-hidden="true"></span>
+                                    <span>{{ __('Available for work') }}</span>
+                                </span>
+                            @endif
+                        </div>
+
+                        {{-- Call to Action --}}
+                        <div class="hero-fade-in-up hero-delay-350 mt-9 flex flex-col items-stretch justify-center gap-3.5 sm:flex-row sm:items-center lg:justify-start">
+                            <a href="{{ route('contact') }}"
+                               class="group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-violet-900/40 transition hover:from-violet-500 hover:to-indigo-500">
+                                <x-heroicon-o-paper-airplane class="h-4 w-4" aria-hidden="true" />
+                                <span>{{ __("Let's Talk") }}</span>
+                                <svg class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                                </svg>
                             </a>
-                        @endif
-                        @if (! empty(config('portfolio.social.linkedin')))
-                            <a href="{{ config('portfolio.social.linkedin') }}" target="_blank" rel="noopener noreferrer" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition font-medium">
-                                {{ __('LinkedIn') }}
-                            </a>
-                        @endif
-                        @if (! empty(config('portfolio.social.email')))
-                            <a href="mailto:{{ config('portfolio.social.email') }}" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition font-medium">
-                                {{ __('Email') }}
-                            </a>
-                        @endif
+
+                            @if ($hasValidCvUrl)
+                                <a href="{{ $cvUrl }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="inline-flex items-center justify-center gap-2 rounded-xl border border-violet-500/40 bg-white/5 px-7 py-3.5 text-sm font-semibold text-slate-100 backdrop-blur transition hover:border-violet-400/70 hover:bg-violet-500/10">
+                                    <x-heroicon-o-arrow-down-tray class="h-4 w-4" aria-hidden="true" />
+                                    <span>{{ __('Download CV') }}</span>
+                                </a>
+                            @endif
+                        </div>
                     </div>
-                @endif
+
+                    {{-- Right Column: Portrait with Floating Tech Tiles --}}
+                    <div class="hero-visual relative mx-auto w-full max-w-md lg:col-span-5 lg:max-w-none">
+                        <div class="hero-illustration hero-illustration-float relative">
+                            <div class="hero-photo-blob" aria-hidden="true"></div>
+
+                            <div class="hero-photo-frame">
+                                <img src="{{ asset('images/profile/randi-mulyana.webp') }}"
+                                     alt="{{ $fullName }}"
+                                     width="1000"
+                                     height="1410"
+                                     fetchpriority="high"
+                                     class="hero-photo">
+                            </div>
+
+                            {{-- Floating decorative tiles --}}
+                            <div class="hero-tech-tile hero-tech-tile-code" aria-hidden="true">
+                                <x-heroicon-o-code-bracket class="h-6 w-6 text-violet-300 sm:h-9 sm:w-9" />
+                            </div>
+
+                            <div class="hero-tech-tile hero-tech-tile-laravel" aria-hidden="true">
+                                <img src="{{ asset('images/tech/laravel.svg') }}" alt="" width="28" height="28" class="h-8 w-8 object-contain sm:h-10 sm:w-10">
+                            </div>
+
+                            <div class="hero-tech-tile hero-tech-tile-node" aria-hidden="true">
+                                <img src="{{ asset('images/tech/nodejs.svg') }}" alt="" width="28" height="28" class="h-8 w-8 object-contain sm:h-10 sm:w-10">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Scroll Hint --}}
+                <div class="hero-fade-in-up hero-delay-450 mt-12 flex items-center justify-center gap-3 text-[11px] font-semibold uppercase tracking-[0.3em] text-slate-500 lg:justify-start">
+                    <span class="hero-mouse" aria-hidden="true"></span>
+                    <span>{{ __('Scroll to explore') }}</span>
+                    <span class="h-px w-16 bg-gradient-to-r from-violet-500/60 to-transparent" aria-hidden="true"></span>
+                </div>
             </div>
         </section>
 
@@ -68,21 +306,18 @@
                     {{ __('About My Work & Philosophy') }}
                 </h2>
                 <p class="text-base sm:text-lg text-gray-600 dark:text-gray-300 leading-relaxed font-normal">
-                    {{ config('portfolio.profile.bio', 'Passionate software engineer focused on building production-grade web systems, clean backend architecture, and sharing practical programming knowledge.') }}
+                    {{ __(config('portfolio.profile.bio', 'Passionate software engineer focused on building production-grade web systems, clean backend architecture, and sharing practical programming knowledge.')) }}
                 </p>
                 <div class="pt-2">
-                    <a href="{{ route('about') }}" class="inline-flex items-center text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition">
-                        <span>{{ __('Learn more about my background') }}</span>
-                        <svg class="ml-1 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                        </svg>
+                    <a href="{{ route('about') }}" class="inline-flex items-center text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:underline underline-offset-4 transition">
+                        {{ __('Learn more about my background') }}
                     </a>
                 </div>
             </div>
         </section>
 
-        {{-- 3. Featured Projects Section --}}
-        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        {{-- 3. Featured Projects Section (Browser Showcase + Application Screenshot) --}}
+        <section id="featured-projects" class="scroll-mt-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
             <div class="flex items-center justify-between flex-wrap gap-4 border-b border-gray-200 dark:border-gray-800 pb-5">
                 <div>
                     <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
@@ -92,40 +327,53 @@
                         {{ __('Production software engineering and practical solutions built with modern stacks.') }}
                     </p>
                 </div>
-                <a href="{{ route('projects.index') }}" class="inline-flex items-center text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition">
-                    <span>{{ __('View All Projects') }}</span>
-                    <svg class="ml-1 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                    </svg>
+                <a href="{{ route('projects.index') }}" class="text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:underline underline-offset-4 transition">
+                    {{ __('View All Projects') }}
                 </a>
             </div>
 
             @if ($featuredProjects->isNotEmpty())
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     @foreach ($featuredProjects as $project)
-                        <article class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
-                            <a href="{{ route('projects.show', $project) }}" class="block relative aspect-video bg-gray-100 dark:bg-gray-900 overflow-hidden group">
-                                @if ($project->thumbnail)
-                                    <img src="{{ $project->thumbnail }}" alt="{{ $project->title }}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
-                                @else
-                                    <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-indigo-50 to-slate-100 dark:from-gray-800 dark:to-gray-900 text-indigo-400 dark:text-indigo-300 group-hover:from-indigo-100 transition duration-300">
-                                        <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                                        </svg>
+                        <article class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 border-t-2 border-t-indigo-600 dark:border-t-indigo-400 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+                            {{-- Browser Chrome Bar + Screenshot Frame --}}
+                            <a href="{{ route('projects.show', $project) }}" class="block group">
+                                <div class="flex items-center justify-between px-3.5 py-2 bg-gray-100 dark:bg-gray-900/90 border-b border-gray-200 dark:border-gray-700">
+                                    <div class="flex items-center gap-1.5" aria-hidden="true">
+                                        <span class="w-2 h-2 rounded-full bg-gray-300 dark:bg-gray-600"></span>
+                                        <span class="w-2 h-2 rounded-full bg-gray-300 dark:bg-gray-600"></span>
+                                        <span class="w-2 h-2 rounded-full bg-gray-300 dark:bg-gray-600"></span>
                                     </div>
-                                @endif
-                                <span class="absolute top-3 left-3 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500 text-white shadow">
-                                    {{ __('Featured') }}
-                                </span>
+                                    <span class="text-[11px] font-mono text-gray-500 dark:text-gray-400 truncate max-w-[180px]">
+                                        {{ ($project->live_url ? parse_url($project->live_url, PHP_URL_HOST) : null) ?: 'app/' . $project->slug }}
+                                    </span>
+                                </div>
+
+                                <div class="aspect-video bg-gray-50 dark:bg-gray-950 overflow-hidden border-b border-gray-100 dark:border-gray-700/80">
+                                    <img src="{{ $project->screenshotUrl() }}"
+                                         alt="{{ __('Application screenshot of :title', ['title' => $project->title]) }}"
+                                         loading="lazy"
+                                         class="w-full h-full object-cover object-top group-hover:scale-[1.02] transition duration-300">
+                                </div>
                             </a>
 
                             <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
                                 <div class="space-y-3">
-                                    @if ($project->category)
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300">
-                                            {{ $project->category->name }}
+                                    <div class="flex items-center justify-between gap-2">
+                                        @if ($project->category)
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/60">
+                                                {{ $project->category->name }}
+                                            </span>
+                                        @else
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/60">
+                                                {{ __('Showcase') }}
+                                            </span>
+                                        @endif
+
+                                        <span class="text-xs font-medium text-gray-500 dark:text-gray-400">
+                                            {{ __(ucfirst(str_replace('_', ' ', $project->status))) }}
                                         </span>
-                                    @endif
+                                    </div>
 
                                     <h3 class="text-xl font-bold text-gray-900 dark:text-white leading-snug">
                                         <a href="{{ route('projects.show', $project) }}" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">
@@ -136,14 +384,26 @@
                                     <p class="text-sm text-gray-600 dark:text-gray-300 line-clamp-2 leading-relaxed">
                                         {{ $project->short_description ?: $project->description }}
                                     </p>
+
+                                    @if ($project->technologies->isNotEmpty())
+                                        <div class="flex flex-wrap gap-1.5 pt-1">
+                                            @foreach ($project->technologies->take(4) as $technology)
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-gray-100 dark:bg-gray-700/70 text-gray-700 dark:text-gray-300">
+                                                    {{ $technology->name }}
+                                                </span>
+                                            @endforeach
+                                        </div>
+                                    @endif
                                 </div>
 
                                 <div class="pt-4 border-t border-gray-100 dark:border-gray-700/60 flex items-center justify-between">
-                                    <a href="{{ route('projects.show', $project) }}" class="inline-flex items-center text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition">
-                                        <span>{{ __('Case Study') }}</span>
-                                        <svg class="ml-1 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                                        </svg>
+                                    @if ($project->role)
+                                        <span class="text-xs text-gray-500 dark:text-gray-400 truncate pr-3">
+                                            {{ $project->role }}
+                                        </span>
+                                    @endif
+                                    <a href="{{ route('projects.show', $project) }}" class="shrink-0 text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:underline underline-offset-4 transition">
+                                        {{ __('Case Study') }}
                                     </a>
                                 </div>
                             </div>
@@ -163,7 +423,7 @@
             @endif
         </section>
 
-        {{-- 4. Learning Section & Learning Paths --}}
+        {{-- 4. Learning Platform Section (Per-Track Accent Color + Path/Progress Visual) --}}
         <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
             <div class="flex items-center justify-between flex-wrap gap-4 border-b border-gray-200 dark:border-gray-800 pb-5">
                 <div>
@@ -174,60 +434,99 @@
                         {{ __('Structured, free learning tracks to master software development step by step.') }}
                     </p>
                 </div>
-                <a href="{{ route('learn.index') }}" class="inline-flex items-center text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition">
-                    <span>{{ __('View All Tracks') }}</span>
-                    <svg class="ml-1 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                    </svg>
+                <a href="{{ route('learn.index') }}" class="text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:underline underline-offset-4 transition">
+                    {{ __('View All Tracks') }}
                 </a>
             </div>
 
             @if ($learningPaths->isNotEmpty())
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     @foreach ($learningPaths as $path)
+                        @php
+                            ['theme' => $theme, 'icon' => $trackIcon] = $resolveTrackStyle($path, $loop->index);
+                            $totalSteps = 5;
+                            $filledSteps = max(1, min($totalSteps, (int) $path->lessons_count));
+                        @endphp
                         <article class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
-                            <a href="{{ route('learn.show', $path) }}" class="block relative aspect-video bg-gray-100 dark:bg-gray-900 overflow-hidden group">
-                                @if ($path->thumbnail)
-                                    <img src="{{ $path->thumbnail }}" alt="{{ $path->title }}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
-                                @else
-                                    <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-indigo-50 to-slate-100 dark:from-gray-800 dark:to-gray-900 text-indigo-500 dark:text-indigo-400 group-hover:from-indigo-100 transition duration-300">
-                                        <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                                        </svg>
+                            {{-- Consistent Per-Track Top Accent Bar --}}
+                            <div class="h-1.5 w-full {{ $theme['bar'] }}"></div>
+
+                            <div class="p-6 flex-1 flex flex-col justify-between space-y-5">
+                                <div class="space-y-4">
+                                    {{-- Track Icon + Level / Duration Metadata --}}
+                                    <div class="flex items-start justify-between gap-4">
+                                        <div class="w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 {{ $theme['iconWrap'] }}" aria-hidden="true">
+                                            @if ($trackIcon === 'branch')
+                                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 3v12m0 0a3 3 0 103 3H9a3 3 0 00-3-3zm12-9a3 3 0 10-3 3m3-3a3 3 0 11-3-3m3 3v3a3 3 0 01-3 3H9" />
+                                                </svg>
+                                            @elseif ($trackIcon === 'code')
+                                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                                </svg>
+                                            @else
+                                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                                                </svg>
+                                            @endif
+                                        </div>
+
+                                        <div class="flex flex-wrap items-center justify-end gap-2">
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border {{ $theme['badge'] }}">
+                                                {{ __(ucfirst($path->difficulty)) }}
+                                            </span>
+                                            @if ($path->estimated_duration)
+                                                <span class="text-xs font-medium text-gray-500 dark:text-gray-400">
+                                                    {{ $path->estimated_duration }}
+                                                </span>
+                                            @endif
+                                        </div>
                                     </div>
-                                @endif
-                            </a>
 
-                            <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
-                                <div class="space-y-3">
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300">
-                                            {{ ucfirst($path->difficulty) }}
-                                        </span>
-                                        <span class="text-xs text-gray-500 dark:text-gray-400">
-                                            {{ $path->lessons_count }} {{ \Illuminate\Support\Str::plural(__('lesson'), $path->lessons_count) }}
-                                        </span>
+                                    <div class="space-y-2">
+                                        <h3 class="text-xl font-bold text-gray-900 dark:text-white leading-snug">
+                                            <a href="{{ route('learn.show', $path) }}" class="transition {{ $theme['titleHover'] }}">
+                                                {{ $path->title }}
+                                            </a>
+                                        </h3>
+
+                                        @if ($path->description)
+                                            <p class="text-sm text-gray-600 dark:text-gray-300 line-clamp-2 leading-relaxed">
+                                                {{ $path->description }}
+                                            </p>
+                                        @endif
                                     </div>
 
-                                    <h3 class="text-xl font-bold text-gray-900 dark:text-white leading-snug">
-                                        <a href="{{ route('learn.show', $path) }}" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">
-                                            {{ $path->title }}
-                                        </a>
-                                    </h3>
+                                    {{-- Visual Learning Roadmap / Step Progress Indicator --}}
+                                    <div class="rounded-xl border p-3.5 space-y-2.5 {{ $theme['roadmapBox'] }}">
+                                        <div class="flex items-center justify-between text-xs">
+                                            <span class="font-semibold text-gray-700 dark:text-gray-200">
+                                                {{ __('Curriculum Track') }}
+                                            </span>
+                                            <span class="font-semibold text-gray-600 dark:text-gray-300">
+                                                {{ $path->lessons_count }} {{ $path->lessons_count === 1 ? __('lesson') : __('lessons') }}
+                                            </span>
+                                        </div>
 
-                                    @if ($path->description)
-                                        <p class="text-sm text-gray-600 dark:text-gray-300 line-clamp-2 leading-relaxed">
-                                            {{ $path->description }}
-                                        </p>
-                                    @endif
+                                        <div class="flex items-center gap-1.5" aria-hidden="true">
+                                            @for ($step = 1; $step <= $totalSteps; $step++)
+                                                <span class="h-1.5 flex-1 rounded-full {{ $step <= $filledSteps ? $theme['stepActive'] : $theme['stepInactive'] }}"></span>
+                                            @endfor
+                                        </div>
+
+                                        <div class="flex items-center justify-between text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                                            <span>{{ __('Step 1: Concepts') }}</span>
+                                            <span>{{ __('Practice') }}</span>
+                                        </div>
+                                    </div>
                                 </div>
 
                                 <div class="pt-4 border-t border-gray-100 dark:border-gray-700/60 flex items-center justify-between">
-                                    <a href="{{ route('learn.show', $path) }}" class="inline-flex items-center text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition">
-                                        <span>{{ __('Start Track') }}</span>
-                                        <svg class="ml-1 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                                        </svg>
+                                    <span class="text-xs font-medium text-gray-500 dark:text-gray-400">
+                                        {{ __('Self-paced modules') }}
+                                    </span>
+                                    <a href="{{ route('learn.show', $path) }}" class="text-sm font-semibold hover:underline underline-offset-4 transition {{ $theme['link'] }}">
+                                        {{ __('Start Track') }}
                                     </a>
                                 </div>
                             </div>
@@ -242,7 +541,7 @@
             @endif
         </section>
 
-        {{-- 5. Latest Articles Section --}}
+        {{-- 5. Latest Articles Section (Category & Tag Color-Coded Editorial Headers) --}}
         <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
             <div class="flex items-center justify-between flex-wrap gap-4 border-b border-gray-200 dark:border-gray-800 pb-5">
                 <div>
@@ -253,53 +552,60 @@
                         {{ __('Deep dives into backend architecture, programming techniques, and engineering tutorials.') }}
                     </p>
                 </div>
-                <a href="{{ route('blog.index') }}" class="inline-flex items-center text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition">
-                    <span>{{ __('View All Articles') }}</span>
-                    <svg class="ml-1 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                    </svg>
+                <a href="{{ route('blog.index') }}" class="text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:underline underline-offset-4 transition">
+                    {{ __('View All Articles') }}
                 </a>
             </div>
 
             @if ($latestPosts->isNotEmpty())
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     @foreach ($latestPosts as $post)
-                        <article class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
-                            <a href="{{ route('blog.show', $post) }}" class="block relative aspect-video bg-gray-100 dark:bg-gray-900 overflow-hidden group">
-                                @if ($post->featured_image)
-                                    <img src="{{ $post->featured_image }}" alt="{{ $post->title }}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
-                                @else
-                                    <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-indigo-50 to-slate-100 dark:from-gray-800 dark:to-gray-900 text-indigo-400 dark:text-indigo-300 group-hover:from-indigo-100 transition duration-300">
-                                        <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
-                                        </svg>
-                                    </div>
-                                @endif
-                            </a>
-
-                            <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
-                                <div class="space-y-3">
-                                    <div class="flex items-center gap-2">
-                                        @if ($post->category)
-                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300">
-                                                {{ $post->category->name }}
-                                            </span>
-                                        @endif
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300">
-                                            {{ ucfirst(str_replace('_', ' ', $post->type)) }}
+                        @php
+                            $articleTheme = $resolveArticleTheme($post, $loop->index);
+                        @endphp
+                        <article class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 border-t-4 {{ $articleTheme['borderTop'] }} overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+                            {{-- Color-Coded Category Header Band --}}
+                            <div class="px-6 py-4 {{ $articleTheme['header'] }} flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold truncate {{ $articleTheme['pill'] }}">
+                                        {{ $post->category?->name ?? __(ucfirst(str_replace('_', ' ', $post->type))) }}
+                                    </span>
+                                    @if ($post->category)
+                                        <span class="text-xs font-medium {{ $articleTheme['meta'] }} truncate">
+                                            {{ __(ucfirst(str_replace('_', ' ', $post->type))) }}
                                         </span>
-                                    </div>
+                                    @endif
+                                </div>
 
+                                @if ($post->reading_time)
+                                    <span class="shrink-0 text-xs font-semibold {{ $articleTheme['meta'] }}">
+                                        {{ $post->reading_time }} {{ __('min read') }}
+                                    </span>
+                                @endif
+                            </div>
+
+                            <div class="p-6 flex-1 flex flex-col justify-between space-y-5">
+                                <div class="space-y-3">
                                     <h3 class="text-xl font-bold text-gray-900 dark:text-white leading-snug">
-                                        <a href="{{ route('blog.show', $post) }}" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">
+                                        <a href="{{ route('blog.show', $post) }}" class="transition {{ $articleTheme['titleHover'] }}">
                                             {{ $post->title }}
                                         </a>
                                     </h3>
 
                                     @if ($post->excerpt)
-                                        <p class="text-sm text-gray-600 dark:text-gray-300 line-clamp-2 leading-relaxed">
+                                        <p class="text-sm text-gray-600 dark:text-gray-300 line-clamp-3 leading-relaxed">
                                             {{ $post->excerpt }}
                                         </p>
+                                    @endif
+
+                                    @if ($post->tags->isNotEmpty())
+                                        <div class="flex flex-wrap gap-1.5 pt-1">
+                                            @foreach ($post->tags->take(3) as $tag)
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-gray-100 dark:bg-gray-700/70 text-gray-600 dark:text-gray-300">
+                                                    #{{ $tag->name }}
+                                                </span>
+                                            @endforeach
+                                        </div>
                                     @endif
                                 </div>
 
@@ -307,11 +613,8 @@
                                     <time datetime="{{ $post->published_at?->toIso8601String() }}">
                                         {{ $post->published_at?->format('M d, Y') }}
                                     </time>
-                                    <a href="{{ route('blog.show', $post) }}" class="inline-flex items-center text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition">
-                                        <span>{{ __('Read') }}</span>
-                                        <svg class="ml-1 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                                        </svg>
+                                    <a href="{{ route('blog.show', $post) }}" class="text-sm font-semibold hover:underline underline-offset-4 transition {{ $articleTheme['link'] }}">
+                                        {{ __('Read Article') }}
                                     </a>
                                 </div>
                             </div>
@@ -341,7 +644,7 @@
                 @foreach ($skills as $categoryName => $skillList)
                     <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm space-y-4">
                         <h3 class="text-lg font-bold text-gray-900 dark:text-white border-b border-gray-100 dark:border-gray-700 pb-2">
-                            {{ $categoryName }}
+                            {{ __($categoryName) }}
                         </h3>
                         <div class="flex flex-wrap gap-2">
                             @foreach ($skillList as $skill)
@@ -355,27 +658,21 @@
             </div>
         </section>
 
-        {{-- 7. About / Journey Preview Section --}}
+        {{-- 7. About / Journey Preview Section (Plain Heading Without Eyebrow Label) --}}
         <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/50 rounded-3xl p-8 sm:p-12 flex flex-col md:flex-row items-center justify-between gap-8">
-                <div class="space-y-4 max-w-2xl">
-                    <span class="text-xs font-semibold text-indigo-700 dark:text-indigo-300 uppercase tracking-wider">
-                        {{ __('Developer Journey') }}
-                    </span>
+                <div class="space-y-3 max-w-2xl">
                     <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
-                        {{ __('From Fundamentals to Production Systems') }}
+                        {{ __('Developer Journey') }}
                     </h2>
                     <p class="text-base text-gray-600 dark:text-gray-300 leading-relaxed">
-                        {{ __('A clear timeline documenting progression through core programming, Laravel architecture, real-world deployment, and engineering case studies.') }}
+                        {{ __('From fundamentals to production systems — a clear timeline documenting progression through core programming, Laravel architecture, real-world deployment, and engineering case studies.') }}
                     </p>
                 </div>
-                <div class="flex-shrink-0">
+                <div class="shrink-0">
                     <a href="{{ route('about') }}"
-                       class="inline-flex items-center px-6 py-3.5 bg-indigo-600 dark:bg-indigo-500 text-white rounded-xl text-sm font-semibold shadow hover:bg-indigo-700 dark:hover:bg-indigo-600 transition">
-                        <span>{{ __('View Developer Journey') }}</span>
-                        <svg class="ml-2 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                        </svg>
+                       class="inline-flex items-center px-6 py-3.5 bg-indigo-600 dark:bg-indigo-500 text-white rounded-xl text-sm font-semibold shadow-sm hover:bg-indigo-700 dark:hover:bg-indigo-600 transition">
+                        {{ __('View Developer Journey') }}
                     </a>
                 </div>
             </div>
@@ -392,11 +689,14 @@
                 </p>
                 <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
                     <a href="{{ route('projects.index') }}"
-                       class="inline-flex items-center px-6 py-3.5 bg-white text-gray-900 rounded-xl text-sm font-semibold shadow hover:bg-gray-100 transition">
-                        {{ __('Explore Projects') }}
+                       class="inline-flex items-center px-6 py-3.5 bg-white text-gray-900 rounded-xl text-sm font-semibold shadow-sm hover:bg-gray-100 transition">
+                        <span>{{ __('Explore Projects') }}</span>
+                        <svg class="ml-2 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                        </svg>
                     </a>
                     <a href="{{ route('learn.index') }}"
-                       class="inline-flex items-center px-6 py-3.5 bg-indigo-600 dark:bg-indigo-500 text-white rounded-xl text-sm font-semibold shadow hover:bg-indigo-700 dark:hover:bg-indigo-600 transition">
+                       class="inline-flex items-center px-6 py-3.5 border border-gray-600 text-gray-200 rounded-xl text-sm font-semibold hover:bg-gray-800 hover:border-gray-500 hover:text-white transition">
                         {{ __('Browse Learning Tracks') }}
                     </a>
                 </div>

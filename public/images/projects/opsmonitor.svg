@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-label="OpsMonitor Uptime and Maintenance Dashboard">
+  <rect width="1280" height="720" fill="#F8FAFC"/>
+  <rect width="1280" height="70" fill="#FFFFFF"/>
+  <line x1="0" y1="70" x2="1280" y2="70" stroke="#E2E8F0" stroke-width="2"/>
+  <circle cx="84" cy="35" r="10" fill="#10B981"/>
+  <text x="108" y="42" fill="#0F172A" font-family="ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="800">OpsMonitor</text>
+  <rect x="1040" y="20" width="176" height="30" rx="15" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.5"/>
+  <text x="1064" y="40" fill="#047857" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700">12 / 12 Endpoints Up</text>
+
+  <!-- Latency & Uptime Summary Cards -->
+  <rect x="72" y="102" width="360" height="126" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+  <text x="98" y="138" fill="#64748B" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700">OVERALL UPTIME (30D)</text>
+  <text x="98" y="188" fill="#059669" font-family="ui-sans-serif, system-ui, sans-serif" font-size="36" font-weight="800">99.98%</text>
+
+  <rect x="460" y="102" width="360" height="126" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+  <text x="486" y="138" fill="#64748B" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700">AVG /up LATENCY</text>
+  <text x="486" y="188" fill="#0F172A" font-family="ui-sans-serif, system-ui, sans-serif" font-size="36" font-weight="800">42 ms</text>
+
+  <rect x="848" y="102" width="360" height="126" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+  <text x="874" y="138" fill="#64748B" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700">SSL CERTIFICATES</text>
+  <text x="874" y="188" fill="#0284C7" font-family="ui-sans-serif, system-ui, sans-serif" font-size="36" font-weight="800">All Valid</text>
+
+  <!-- Uptime Spark Bars Card -->
+  <rect x="72" y="256" width="1136" height="414" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+  <text x="102" y="298" fill="#0F172A" font-family="ui-sans-serif, system-ui, sans-serif" font-size="17" font-weight="700">Production Service Monitors</text>
+
+  <text x="102" y="352" fill="#0F172A" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="700">randz.dev/up</text>
+  <rect x="290" y="334" width="68" height="24" rx="12" fill="#DCFCE7"/>
+  <text x="306" y="350" fill="#166534" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700">200 OK</text>
+  <rect x="420" y="334" width="600" height="24" rx="6" fill="#ECFDF5"/>
+  <rect x="424" y="338" width="584" height="16" rx="4" fill="#10B981"/>
+  <text x="1058" y="352" fill="#64748B" font-family="ui-monospace, monospace" font-size="14">38 ms</text>
+  <line x1="102" y1="384" x2="1178" y2="384" stroke="#F1F5F9" stroke-width="2"/>
+
+  <text x="102" y="426" fill="#0F172A" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="700">simpkl.example.id/up</text>
+  <rect x="290" y="408" width="68" height="24" rx="12" fill="#DCFCE7"/>
+  <text x="306" y="424" fill="#166534" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700">200 OK</text>
+  <rect x="420" y="408" width="600" height="24" rx="6" fill="#ECFDF5"/>
+  <rect x="424" y="412" width="570" height="16" rx="4" fill="#10B981"/>
+  <text x="1058" y="426" fill="#64748B" font-family="ui-monospace, monospace" font-size="14">46 ms</text>
+  <line x1="102" y1="458" x2="1178" y2="458" stroke="#F1F5F9" stroke-width="2"/>
+
+  <text x="102" y="500" fill="#0F172A" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="700">umkm-store.example.id</text>
+  <rect x="290" y="482" width="68" height="24" rx="12" fill="#DCFCE7"/>
+  <text x="306" y="498" fill="#166534" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700">200 OK</text>
+  <rect x="420" y="482" width="600" height="24" rx="6" fill="#ECFDF5"/>
+  <rect x="424" y="486" width="592" height="16" rx="4" fill="#10B981"/>
+  <text x="1058" y="500" fill="#64748B" font-family="ui-monospace, monospace" font-size="14">41 ms</text>
+</svg>

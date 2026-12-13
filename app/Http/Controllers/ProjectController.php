@@ -7,10 +7,9 @@ use App\Http\Requests\UpdateProjectRequest;
 use App\Models\Category;
 use App\Models\Project;
 use App\Models\Technology;
+use App\Support\PublicUpload;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -57,7 +56,7 @@ class ProjectController extends Controller
             $data['slug'] = Str::slug($data['slug']);
         }
 
-        $data['thumbnail'] = $this->handleThumbnail($request);
+        $data['thumbnail'] = PublicUpload::resolveImage($request, 'thumbnail_file', 'thumbnail', 'projects');
 
         $project = Project::create($data);
 
@@ -95,7 +94,7 @@ class ProjectController extends Controller
             $data['slug'] = Str::slug($data['slug']);
         }
 
-        $data['thumbnail'] = $this->handleThumbnail($request, $project);
+        $data['thumbnail'] = PublicUpload::resolveImage($request, 'thumbnail_file', 'thumbnail', 'projects', $project->thumbnail);
 
         $project->update($data);
 
@@ -169,46 +168,5 @@ class ProjectController extends Controller
         }
 
         return $slug;
-    }
-
-    /**
-     * Handle thumbnail file upload and cleanup of old local image.
-     */
-    protected function handleThumbnail(Request $request, ?Project $project = null): ?string
-    {
-        if ($request->hasFile('thumbnail_file')) {
-            $file = $request->file('thumbnail_file');
-            $path = $file->store('projects', 'public');
-            $newUrl = Storage::url($path);
-
-            if ($project && ! empty($project->thumbnail)) {
-                $this->deleteStoredThumbnailIfLocal($project->thumbnail);
-            }
-
-            return $newUrl;
-        }
-
-        if ($request->has('thumbnail')) {
-            return $request->input('thumbnail');
-        }
-
-        return $project?->thumbnail;
-    }
-
-    /**
-     * Delete stored thumbnail file if it is in the public local disk.
-     */
-    protected function deleteStoredThumbnailIfLocal(string $url): void
-    {
-        $storagePrefix = '/storage/';
-        if (str_starts_with($url, $storagePrefix)) {
-            $relativePath = substr($url, strlen($storagePrefix));
-            if (str_contains($relativePath, '..') || str_contains($relativePath, "\0")) {
-                return;
-            }
-            if (str_starts_with($relativePath, 'projects/') && Storage::disk('public')->exists($relativePath)) {
-                Storage::disk('public')->delete($relativePath);
-            }
-        }
     }
 }

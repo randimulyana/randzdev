@@ -8,10 +8,10 @@ use App\Models\Category;
 use App\Models\Post;
 use App\Models\Tag;
 use App\Models\User;
+use App\Support\PublicUpload;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -84,9 +84,7 @@ class PostController extends Controller
             $data['slug'] = $this->generateUniqueSlug($data['title']);
         }
 
-        if ($request->hasFile('featured_image_file')) {
-            $data['featured_image'] = $this->handleFeaturedImage($request);
-        }
+        $data['featured_image'] = PublicUpload::resolveImage($request, 'featured_image_file', 'featured_image', 'posts');
 
         if ($data['status'] === 'published') {
             $data['published_at'] = $data['published_at'] ?? now();
@@ -138,9 +136,13 @@ class PostController extends Controller
             $data['slug'] = $post->slug;
         }
 
-        if ($request->hasFile('featured_image_file')) {
-            $data['featured_image'] = $this->handleFeaturedImage($request, $post);
-        }
+        $data['featured_image'] = PublicUpload::resolveImage(
+            $request,
+            'featured_image_file',
+            'featured_image',
+            'posts',
+            $post->featured_image,
+        );
 
         if ($data['status'] === 'published') {
             $data['published_at'] = $data['published_at'] ?? $post->published_at ?? now();
@@ -226,46 +228,5 @@ class PostController extends Controller
         }
 
         return $slug;
-    }
-
-    /**
-     * Handle featured image upload and cleanup of old local image.
-     */
-    protected function handleFeaturedImage(Request $request, ?Post $post = null): ?string
-    {
-        if ($request->hasFile('featured_image_file')) {
-            $file = $request->file('featured_image_file');
-            $path = $file->store('posts', 'public');
-            $newUrl = Storage::url($path);
-
-            if ($post && ! empty($post->featured_image)) {
-                $this->deleteStoredImageIfLocal($post->featured_image);
-            }
-
-            return $newUrl;
-        }
-
-        if ($request->has('featured_image')) {
-            return $request->input('featured_image');
-        }
-
-        return $post?->featured_image;
-    }
-
-    /**
-     * Delete stored image file if it is in the public local disk.
-     */
-    protected function deleteStoredImageIfLocal(string $url): void
-    {
-        $storagePrefix = '/storage/';
-        if (str_starts_with($url, $storagePrefix)) {
-            $relativePath = substr($url, strlen($storagePrefix));
-            if (str_contains($relativePath, '..') || str_contains($relativePath, "\0")) {
-                return;
-            }
-            if (str_starts_with($relativePath, 'posts/') && Storage::disk('public')->exists($relativePath)) {
-                Storage::disk('public')->delete($relativePath);
-            }
-        }
     }
 }

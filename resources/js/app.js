@@ -387,12 +387,47 @@ window.setTheme = (theme) => themeManager.setTheme(theme);
 window.applyTheme = (theme) => themeManager.applyTheme(theme);
 window.toggleTheme = () => themeManager.toggleTheme();
 
+function initHeroMotion() {
+    const heroSection = document.querySelector('[data-hero-section]');
+    if (!heroSection) {
+        document.documentElement.classList.remove('hero-pending');
+        return;
+    }
+
+    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+        document.documentElement.classList.remove('hero-pending');
+        return;
+    }
+
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            document.documentElement.classList.remove('hero-pending');
+        });
+    });
+}
+
 // Initialize early
 themeManager.init();
 
 document.addEventListener('DOMContentLoaded', () => {
     initCodeBlocks();
     themeManager.updateToggles();
+    initHeroMotion();
+});
+
+window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) {
+        return;
+    }
+
+    const items = document.querySelectorAll('[data-hero-section] .hero-fade-in-up');
+    if (items.length === 0) {
+        return;
+    }
+
+    document.documentElement.classList.add('hero-pending');
+    initHeroMotion();
 });
 
 Alpine.start();

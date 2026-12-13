@@ -101,7 +101,7 @@
 
                                 {{-- Type Badge --}}
                                 <span class="absolute top-3 left-3 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-600 text-white shadow">
-                                    {{ ucfirst(str_replace('_', ' ', $post->type)) }}
+                                    {{ __(ucfirst(str_replace('_', ' ', $post->type))) }}
                                 </span>
                             </a>
 

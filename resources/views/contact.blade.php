@@ -1,6 +1,6 @@
 <x-public-layout>
     <x-slot:title>{{ __('Contact') }}</x-slot:title>
-    <x-slot:metaDescription>{{ __('Get in touch with ' . config('portfolio.profile.name', 'Randi') . ' for software engineering inquiries, collaborations, or questions.') }}</x-slot:metaDescription>
+    <x-slot:metaDescription>{{ __('Get in touch with :name for software engineering inquiries, collaborations, or questions.', ['name' => config('portfolio.profile.name', 'Randi')]) }}</x-slot:metaDescription>
     <x-slot:canonicalUrl>{{ route('contact') }}</x-slot:canonicalUrl>
 
     <div class="py-12">
@@ -67,7 +67,7 @@
                                     </svg>
                                     <div>
                                         <span class="block text-xs font-semibold uppercase text-gray-400 dark:text-gray-500">{{ __('Location') }}</span>
-                                        <span class="font-medium text-gray-800 dark:text-gray-200">{{ config('portfolio.profile.location') }}</span>
+                                        <span class="font-medium text-gray-800 dark:text-gray-200">{{ __(config('portfolio.profile.location')) }}</span>
                                     </div>
                                 </div>
                             @endif

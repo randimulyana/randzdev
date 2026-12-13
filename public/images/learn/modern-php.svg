@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-label="Modern PHP Foundations">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#312e81"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#818cf8"/>
+      <stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="720" fill="url(#bgGrad)"/>
+  <rect width="1280" height="720" fill="url(#grid)"/>
+
+  <circle cx="1050" cy="140" r="280" fill="#818cf8" fill-opacity="0.13"/>
+  <circle cx="220" cy="620" r="240" fill="#a78bfa" fill-opacity="0.10"/>
+
+  
+        <g transform="translate(720, 140)">
+          <rect x="0" y="0" width="465" height="430" rx="22" fill="#0b1120" fill-opacity="0.92" stroke="#334155" stroke-width="2"/>
+          <rect x="0" y="0" width="465" height="48" rx="22" fill="#1e293b"/>
+          <circle cx="30" cy="24" r="7" fill="#ef4444"/>
+          <circle cx="54" cy="24" r="7" fill="#f59e0b"/>
+          <circle cx="78" cy="24" r="7" fill="#10b981"/>
+          <rect x="34" y="84" width="140" height="12" rx="6" fill="#818cf8"/>
+          <rect x="190" y="84" width="90" height="12" rx="6" fill="#a78bfa"/>
+          <rect x="64" y="122" width="210" height="12" rx="6" fill="#64748b"/>
+          <rect x="64" y="160" width="280" height="12" rx="6" fill="#475569"/>
+          <rect x="94" y="198" width="180" height="12" rx="6" fill="#a78bfa" fill-opacity="0.85"/>
+          <rect x="94" y="236" width="240" height="12" rx="6" fill="#818cf8" fill-opacity="0.75"/>
+          <rect x="64" y="274" width="140" height="12" rx="6" fill="#64748b"/>
+          <rect x="34" y="328" width="397" height="68" rx="12" fill="#1e293b" stroke="#818cf8" stroke-opacity="0.45"/>
+          <rect x="56" y="352" width="180" height="12" rx="6" fill="#a78bfa"/>
+          <rect x="252" y="352" width="120" height="12" rx="6" fill="#94a3b8"/>
+        </g>
+
+  <g transform="translate(84, 155)">
+    <rect x="0" y="0" width="350" height="40" rx="20" fill="#818cf8" fill-opacity="0.18" stroke="#818cf8" stroke-opacity="0.5"/>
+    <text x="22" y="26" fill="#e2e8f0" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" letter-spacing="1.6">BEGINNER TRACK • 5 LESSONS</text>
+
+    <text x="0" y="122" fill="#ffffff" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="54" font-weight="800" letter-spacing="-1.2">Modern PHP</text>
+    <text x="0" y="186" fill="#ffffff" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="54" font-weight="800" letter-spacing="-1.2">Foundations</text>
+    <text x="0" y="260" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="26" font-weight="500">Syntax, Strict Types &amp; OOP</text>
+
+    <rect x="0" y="308" width="110" height="6" rx="3" fill="url(#accentGrad)"/>
+    <text x="0" y="354" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20" font-weight="600">randz.dev</text>
+  </g>
+</svg>

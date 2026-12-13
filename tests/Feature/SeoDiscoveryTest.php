@@ -375,6 +375,7 @@ test('public listing cards render images with loading lazy', function () {
     $project = Project::factory()->create([
         'thumbnail' => 'https://example.com/project-thumb.jpg',
         'status' => 'completed',
+        'featured' => true,
         'published_at' => now()->subDay(),
     ]);
 

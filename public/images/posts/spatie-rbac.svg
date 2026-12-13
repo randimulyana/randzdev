@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-label="Designing RBAC with Spatie">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090d16"/>
+      <stop offset="100%" stop-color="#311042"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#c084fc"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="720" fill="url(#bgGrad)"/>
+  <rect width="1280" height="720" fill="url(#grid)"/>
+
+  <circle cx="1050" cy="140" r="280" fill="#c084fc" fill-opacity="0.13"/>
+  <circle cx="220" cy="620" r="240" fill="#6366f1" fill-opacity="0.10"/>
+
+  
+        <g transform="translate(790, 145)">
+          <path d="M180 10 L330 70 V210 C330 315 260 385 180 420 C100 385 30 315 30 210 V70 Z" fill="#1e293b" fill-opacity="0.9" stroke="#c084fc" stroke-width="4"/>
+          <path d="M180 55 L290 100 V205 C290 285 235 340 180 370 C125 340 70 285 70 205 V100 Z" fill="#c084fc" fill-opacity="0.16" stroke="#6366f1" stroke-width="2"/>
+          <path d="M130 210 L166 246 L236 170" fill="none" stroke="#6366f1" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+
+  <g transform="translate(84, 155)">
+    <rect x="0" y="0" width="268" height="40" rx="20" fill="#c084fc" fill-opacity="0.18" stroke="#c084fc" stroke-opacity="0.5"/>
+    <text x="22" y="26" fill="#e2e8f0" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" letter-spacing="1.6">TUTORIAL • SECURITY</text>
+
+    <text x="0" y="122" fill="#ffffff" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="54" font-weight="800" letter-spacing="-1.2">Designing RBAC</text>
+    <text x="0" y="186" fill="#ffffff" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="54" font-weight="800" letter-spacing="-1.2">with Spatie</text>
+    <text x="0" y="260" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="26" font-weight="500">Permissions &amp; Ownership Policies</text>
+
+    <rect x="0" y="308" width="110" height="6" rx="3" fill="url(#accentGrad)"/>
+    <text x="0" y="354" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20" font-weight="600">randz.dev</text>
+  </g>
+</svg>

@@ -1,6 +1,6 @@
 <x-public-layout>
     <x-slot:title>{{ __('About') }}</x-slot:title>
-    <x-slot:metaDescription>{{ __('Learn more about ' . ($profile['name'] ?? 'Randi') . ', software engineering background, developer journey, and technical skillset.') }}</x-slot:metaDescription>
+    <x-slot:metaDescription>{{ __('Learn more about :name, software engineering background, developer journey, and technical skillset.', ['name' => $profile['name'] ?? 'Randi']) }}</x-slot:metaDescription>
     <x-slot:canonicalUrl>{{ route('about') }}</x-slot:canonicalUrl>
 
     <div class="py-12 space-y-16">
@@ -23,7 +23,7 @@
                     <div class="flex-1 space-y-4 text-center sm:text-left">
                         <div>
                             <div class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 mb-2">
-                                {{ $profile['role'] ?? 'Web Developer & Builder' }}
+                                {{ __($profile['role'] ?? 'Web Developer & Software Engineer') }}
                             </div>
                             <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900 dark:text-white tracking-tight">
                                 {{ $profile['name'] ?? 'Randi' }}
@@ -31,7 +31,7 @@
                         </div>
 
                         <p class="text-base sm:text-lg text-gray-600 dark:text-gray-300 leading-relaxed font-normal">
-                            {{ $profile['bio'] ?? '' }}
+                            {{ ! empty($profile['bio']) ? __($profile['bio']) : '' }}
                         </p>
 
                         {{-- Metadata Pills: Location, Education, Current Focus --}}
@@ -44,7 +44,7 @@
                                     </svg>
                                     <div>
                                         <span class="block text-xs font-semibold uppercase text-gray-400 dark:text-gray-400">{{ __('Location') }}</span>
-                                        <span class="font-medium text-gray-800 dark:text-gray-200">{{ $profile['location'] }}</span>
+                                        <span class="font-medium text-gray-800 dark:text-gray-200">{{ __($profile['location']) }}</span>
                                     </div>
                                 </div>
                             @endif
@@ -57,7 +57,7 @@
                                     </svg>
                                     <div>
                                         <span class="block text-xs font-semibold uppercase text-gray-400 dark:text-gray-400">{{ __('Education') }}</span>
-                                        <span class="font-medium text-gray-800 dark:text-gray-200">{{ $profile['education'] }}</span>
+                                        <span class="font-medium text-gray-800 dark:text-gray-200">{{ __($profile['education']) }}</span>
                                     </div>
                                 </div>
                             @endif
@@ -69,7 +69,7 @@
                                     </svg>
                                     <div>
                                         <span class="block text-xs font-semibold uppercase text-gray-400 dark:text-gray-400">{{ __('Current Focus') }}</span>
-                                        <span class="font-medium text-gray-800 dark:text-gray-200">{{ $profile['current_focus'] }}</span>
+                                        <span class="font-medium text-gray-800 dark:text-gray-200">{{ __($profile['current_focus']) }}</span>
                                     </div>
                                 </div>
                             @endif
@@ -105,32 +105,111 @@
             </div>
         </section>
 
+        {{-- Work Experience --}}
+        @if (! empty($experience))
+            <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+                <div class="space-y-3 border-b border-gray-200 dark:border-gray-800 pb-5">
+                    <p class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.25em] text-violet-600 dark:text-violet-400">
+                        <span class="h-1.5 w-1.5 rounded-full bg-violet-500" aria-hidden="true"></span>
+                        01 / {{ __('Introductions') }}
+                    </p>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
+                        {{ __('Professional Experience') }}
+                    </h2>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                        {{ __('My professional journey in developing web applications and building digital solutions.') }}
+                    </p>
+                </div>
+
+                <div class="relative space-y-4 border-l border-violet-200 dark:border-violet-900/60 pl-4 sm:pl-6">
+                    @foreach ($experience as $job)
+                        <div class="relative">
+                            <span class="absolute -left-[1.6rem] top-8 h-2.5 w-2.5 rounded-full bg-violet-500 ring-4 ring-gray-50 dark:ring-gray-900 sm:-left-[1.9rem]" aria-hidden="true"></span>
+
+                            <div class="rounded-2xl border border-gray-200 dark:border-gray-700/80 bg-white dark:bg-gray-800/80 p-5 sm:p-6 shadow-sm">
+                                <div class="grid gap-5 md:grid-cols-[auto_1fr] xl:grid-cols-[auto_1fr_auto] xl:items-start">
+                                    <span class="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-violet-100 dark:border-violet-900/60 bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-300">
+                                        @switch($job['icon'] ?? 'briefcase')
+                                            @case('code')
+                                                <x-heroicon-o-code-bracket class="h-5 w-5" aria-hidden="true" />
+                                            @break
+
+                                            @case('users')
+                                                <x-heroicon-o-users class="h-5 w-5" aria-hidden="true" />
+                                            @break
+
+                                            @default
+                                                <x-heroicon-o-briefcase class="h-5 w-5" aria-hidden="true" />
+                                        @endswitch
+                                    </span>
+
+                                    <div class="min-w-0 space-y-1">
+                                        <h3 class="text-base font-bold text-gray-900 dark:text-white">
+                                            {{ __($job['role']) }}
+                                        </h3>
+                                        <p class="text-sm text-gray-600 dark:text-gray-400">
+                                            {{ __($job['company']) }}
+                                            @if (! empty($job['location']))
+                                                <span aria-hidden="true">·</span> {{ __($job['location']) }}
+                                            @endif
+                                        </p>
+                                    </div>
+
+                                    @if (! empty($job['period']))
+                                        <span class="inline-flex w-fit items-center gap-2 rounded-lg border border-violet-100 dark:border-violet-900/50 bg-violet-50 dark:bg-violet-950/50 px-3 py-1.5 text-xs font-semibold text-violet-700 dark:text-violet-300">
+                                            <x-heroicon-o-calendar-days class="h-3.5 w-3.5" aria-hidden="true" />
+                                            {{ __($job['period']) }}
+                                        </span>
+                                    @endif
+                                </div>
+
+                                @if (! empty($job['highlights']))
+                                    <ul class="mt-5 grid gap-2 text-sm text-gray-600 dark:text-gray-300 leading-relaxed sm:grid-cols-2">
+                                        @foreach ($job['highlights'] as $highlight)
+                                            <li class="flex gap-2.5">
+                                                <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-violet-500" aria-hidden="true"></span>
+                                                <span>{{ __($highlight) }}</span>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                @endif
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
         {{-- Developer Journey Section --}}
         <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-            <div class="border-b border-gray-200 dark:border-gray-800 pb-4">
+            <div class="space-y-3 border-b border-gray-200 dark:border-gray-800 pb-5">
+                <p class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.25em] text-violet-600 dark:text-violet-400">
+                    <span class="h-1.5 w-1.5 rounded-full bg-violet-500" aria-hidden="true"></span>
+                    02 / {{ __('Journey') }}
+                </p>
                 <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
                     {{ __('Developer Journey') }}
                 </h2>
-                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                    {{ __('A chronological timeline documenting my progression, key milestones, and ongoing engineering focus.') }}
+                <p class="text-sm text-gray-500 dark:text-gray-400">
+                    {{ __('A timeline of my growth and development as a developer.') }}
                 </p>
             </div>
 
-            <div class="relative border-l-2 border-indigo-200 dark:border-indigo-900 ml-4 sm:ml-6 space-y-8 py-2">
+            <div class="relative border-l-2 border-violet-200 dark:border-violet-900/60 ml-4 sm:ml-6 space-y-6 py-2">
                 @foreach ($journey as $step)
                     <div class="relative pl-6 sm:pl-8 group">
                         {{-- Timeline Marker Dot --}}
-                        <div class="absolute -left-2.5 top-1.5 w-5 h-5 rounded-full border-4 border-white dark:border-gray-900 bg-indigo-600 dark:bg-indigo-500 shadow group-hover:scale-125 transition"></div>
+                        <div class="absolute -left-2.5 top-5 w-5 h-5 rounded-full border-4 border-gray-50 dark:border-gray-900 bg-violet-600 dark:bg-violet-500 shadow group-hover:scale-125 transition"></div>
 
-                        <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm space-y-2">
-                            <span class="inline-block text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 px-2.5 py-0.5 rounded-full">
-                                {{ $step['period'] ?? '' }}
+                        <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-5 sm:p-6 shadow-sm space-y-2">
+                            <span class="inline-block text-xs font-semibold uppercase tracking-wider text-violet-700 dark:text-violet-300 bg-violet-50 dark:bg-violet-950/50 px-2.5 py-0.5 rounded-full">
+                                {{ ! empty($step['period']) ? __($step['period']) : '' }}
                             </span>
                             <h3 class="text-lg font-bold text-gray-900 dark:text-white">
-                                {{ $step['title'] ?? '' }}
+                                {{ ! empty($step['title']) ? __($step['title']) : '' }}
                             </h3>
                             <p class="text-sm sm:text-base text-gray-600 dark:text-gray-300 leading-relaxed font-normal">
-                                {{ $step['description'] ?? '' }}
+                                {{ ! empty($step['description']) ? __($step['description']) : '' }}
                             </p>
                         </div>
                     </div>
@@ -153,12 +232,12 @@
                 @foreach ($skills as $categoryTitle => $skillItems)
                     <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm space-y-4">
                         <h3 class="text-base font-bold text-gray-900 dark:text-white border-b border-gray-100 dark:border-gray-700 pb-2">
-                            {{ $categoryTitle }}
+                            {{ __($categoryTitle) }}
                         </h3>
                         <div class="flex flex-wrap gap-2">
                             @foreach ($skillItems as $skillItem)
                                 <span class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-100 dark:bg-gray-700/60 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-600">
-                                    {{ $skillItem }}
+                                    {{ __($skillItem) }}
                                 </span>
                             @endforeach
                         </div>
@@ -166,5 +245,109 @@
                 @endforeach
             </div>
         </section>
+        {{-- Education & Certifications --}}
+        @if (! empty($educationHistory) || ! empty($certifications) || ! empty($languages))
+            <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+                <div class="border-b border-gray-200 dark:border-gray-800 pb-4">
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
+                        {{ __('Education & Certifications') }}
+                    </h2>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                        {{ __('Formal education, professional certifications, and languages.') }}
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                    @if (! empty($educationHistory))
+                        <div class="space-y-4">
+                            <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                {{ __('Education') }}
+                            </h3>
+
+                            @foreach ($educationHistory as $education)
+                                <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm space-y-2">
+                                    <h4 class="text-base font-bold text-gray-900 dark:text-white">
+                                        {{ __($education['degree']) }}
+                                    </h4>
+                                    <p class="text-sm text-gray-600 dark:text-gray-300">
+                                        {{ __($education['school']) }}
+                                        @if (! empty($education['location']))
+                                            <span class="text-gray-400 dark:text-gray-500" aria-hidden="true">·</span>
+                                            {{ __($education['location']) }}
+                                        @endif
+                                    </p>
+                                    <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
+                                        @if (! empty($education['period']))
+                                            <span class="inline-flex items-center rounded-full bg-gray-100 dark:bg-gray-700/60 px-2.5 py-1 font-semibold text-gray-700 dark:text-gray-300">
+                                                {{ __($education['period']) }}
+                                            </span>
+                                        @endif
+                                        @if (! empty($education['detail']))
+                                            <span class="inline-flex items-center rounded-full bg-emerald-50 dark:bg-emerald-950/50 px-2.5 py-1 font-semibold text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
+                                                {{ __($education['detail']) }}
+                                            </span>
+                                        @endif
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+
+                    @if (! empty($certifications))
+                        <div class="space-y-4">
+                            <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                {{ __('Certifications & Training') }}
+                            </h3>
+
+                            @foreach ($certifications as $certification)
+                                <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm space-y-2">
+                                    <div class="flex items-start gap-3">
+                                        <svg class="mt-0.5 h-5 w-5 shrink-0 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                        <div class="space-y-1">
+                                            <h4 class="text-base font-bold text-gray-900 dark:text-white">
+                                                {{ __($certification['name']) }}
+                                            </h4>
+                                            <p class="text-sm text-gray-600 dark:text-gray-300">
+                                                {{ __($certification['issuer']) }}
+                                            </p>
+                                            <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
+                                                @if (! empty($certification['type']))
+                                                    <span class="inline-flex items-center rounded-full bg-indigo-50 dark:bg-indigo-950/50 px-2.5 py-1 font-semibold text-indigo-700 dark:text-indigo-300">
+                                                        {{ __($certification['type']) }}
+                                                    </span>
+                                                @endif
+                                                @if (! empty($certification['period']))
+                                                    <span class="text-gray-500 dark:text-gray-400">{{ __($certification['period']) }}</span>
+                                                @endif
+                                                @if (! empty($certification['detail']))
+                                                    <span class="text-gray-500 dark:text-gray-400">· {{ __($certification['detail']) }}</span>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+
+                @if (! empty($languages))
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm space-y-3">
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            {{ __('Languages') }}
+                        </h3>
+                        <div class="flex flex-wrap gap-2">
+                            @foreach ($languages as $language)
+                                <span class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-100 dark:bg-gray-700/60 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-600">
+                                    {{ __($language) }}
+                                </span>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+            </section>
+        @endif
     </div>
 </x-public-layout>

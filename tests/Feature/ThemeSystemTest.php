@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Database\Seeders\RolePermissionSeeder;
 
 test('public layout renders pre-paint theme initializer before body and accessible theme toggle', function () {
     $response = $this->get(route('home'));
@@ -51,4 +52,31 @@ test('authenticated app layout renders pre-paint theme initializer and theme tog
 
     $html = $response->getContent();
     expect(strpos($html, '<script data-theme-init>'))->toBeLessThan(strpos($html, '</head>'));
+});
+
+test('public layout includes accessible mobile navigation toggle and drawer links', function () {
+    $response = $this->get(route('home'));
+
+    $response->assertOk()
+        ->assertSee('data-mobile-nav-trigger', false)
+        ->assertSee('aria-controls="mobile-public-navigation"', false)
+        ->assertSee('id="mobile-public-navigation"', false)
+        ->assertSee('data-mobile-nav-menu', false);
+});
+
+test('admin views include dark mode styling classes', function () {
+    $this->seed(RolePermissionSeeder::class);
+    $admin = User::factory()->create()->assignRole('admin');
+
+    $this->actingAs($admin)
+        ->get(route('admin.dashboard'))
+        ->assertOk()
+        ->assertSee('dark:bg-gray-800', false)
+        ->assertSee('dark:text-gray-200', false);
+
+    $this->actingAs($admin)
+        ->get(route('admin.posts.create'))
+        ->assertOk()
+        ->assertSee('dark:bg-gray-800', false)
+        ->assertSee('dark:bg-gray-900', false);
 });

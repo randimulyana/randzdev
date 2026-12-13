@@ -50,9 +50,22 @@ class PublicHomeController extends Controller
     {
         $profile = config('portfolio.profile', []);
         $social = config('portfolio.social', []);
+        $experience = config('portfolio.experience', []);
+        $educationHistory = config('portfolio.education_history', []);
+        $certifications = config('portfolio.certifications', []);
+        $languages = config('portfolio.languages', []);
         $journey = config('portfolio.journey', []);
         $skills = config('portfolio.skills', []);
 
-        return view('about', compact('profile', 'social', 'journey', 'skills'));
+        return view('about', compact(
+            'profile',
+            'social',
+            'experience',
+            'educationHistory',
+            'certifications',
+            'languages',
+            'journey',
+            'skills'
+        ));
     }
 }

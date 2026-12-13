@@ -81,6 +81,39 @@ test('categorized skills are rendered without percentage bars', function () {
         ->assertDontSee('%</span>', false);
 });
 
+test('experience, education, and certifications sections render from config', function () {
+    $response = $this->get(route('about'));
+
+    $response->assertOk()
+        ->assertSee('Experience')
+        ->assertSee('Education &amp; Certifications', false);
+
+    foreach (config('portfolio.experience') as $job) {
+        $response->assertSee($job['role'])
+            ->assertSee($job['company'])
+            ->assertSee($job['period']);
+
+        foreach ($job['highlights'] as $highlight) {
+            $response->assertSee($highlight);
+        }
+    }
+
+    foreach (config('portfolio.education_history') as $education) {
+        $response->assertSee($education['degree'])
+            ->assertSee($education['school'])
+            ->assertSee($education['detail']);
+    }
+
+    foreach (config('portfolio.certifications') as $certification) {
+        $response->assertSee($certification['name'])
+            ->assertSee($certification['issuer']);
+    }
+
+    foreach (config('portfolio.languages') as $language) {
+        $response->assertSee($language);
+    }
+});
+
 test('seo metadata and canonical url are rendered on about page', function () {
     $response = $this->get(route('about'));
 
@@ -97,5 +130,5 @@ test('navbar displays about as active link on about page', function () {
     $response = $this->get(route('about'));
 
     $response->assertOk()
-        ->assertSee('text-indigo-600 font-semibold', false);
+        ->assertSee('after:bg-gradient-to-r', false);
 });

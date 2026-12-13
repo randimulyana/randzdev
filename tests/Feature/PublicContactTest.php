@@ -69,7 +69,7 @@ test('navbar displays contact as active link on contact page', function () {
 
     $response->assertOk()
         ->assertSee(route('contact'))
-        ->assertSee('text-indigo-600 font-semibold', false);
+        ->assertSee('after:bg-gradient-to-r', false);
 });
 
 test('valid submission creates database record with null read_at and redirects with success flash', function () {

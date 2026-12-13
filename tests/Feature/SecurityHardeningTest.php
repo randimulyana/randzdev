@@ -340,6 +340,43 @@ test('path traversal attempts in local cleanup are ignored safely', function () 
     Storage::disk('public')->assertExists('secret.txt');
 });
 
+test('same-host full storage URL is cleaned up on replacement while external storage URL is ignored', function () {
+    Storage::fake('public');
+    config(['app.url' => 'https://randz.dev']);
+
+    Storage::disk('public')->put('projects/old-prod.png', 'old prod image');
+    Storage::disk('public')->put('projects/external-trap.png', 'must stay untouched');
+
+    $sameHostProject = Project::factory()->create([
+        'thumbnail' => 'https://randz.dev/storage/projects/old-prod.png',
+    ]);
+
+    $externalHostProject = Project::factory()->create([
+        'thumbnail' => 'https://cdn.example.com/storage/projects/external-trap.png',
+    ]);
+
+    $this->actingAs($this->admin)
+        ->put(route('admin.projects.update', $sameHostProject), [
+            'title' => $sameHostProject->title,
+            'description' => $sameHostProject->description,
+            'status' => 'draft',
+            'thumbnail_file' => UploadedFile::fake()->image('replacement-1.png'),
+        ])
+        ->assertRedirect(route('admin.projects.index'));
+
+    $this->actingAs($this->admin)
+        ->put(route('admin.projects.update', $externalHostProject), [
+            'title' => $externalHostProject->title,
+            'description' => $externalHostProject->description,
+            'status' => 'draft',
+            'thumbnail_file' => UploadedFile::fake()->image('replacement-2.png'),
+        ])
+        ->assertRedirect(route('admin.projects.index'));
+
+    Storage::disk('public')->assertMissing('projects/old-prod.png');
+    Storage::disk('public')->assertExists('projects/external-trap.png');
+});
+
 /*
 |--------------------------------------------------------------------------
 | E. ADMIN ACCOUNT SELF-PROTECTION (DEMOTION & DELETION)

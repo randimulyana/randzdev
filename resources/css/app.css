@@ -213,3 +213,335 @@
     background-color: #1e293b;
     color: #f3f4f6;
 }
+
+/* Hero Section Entrance Sequence & Subtle Ambient Motion (Hero only) */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes heroAmbientDriftPrimary {
+    0% {
+        transform: translate3d(-24px, -14px, 0) scale(0.95);
+        opacity: 0.65;
+    }
+    100% {
+        transform: translate3d(42px, 28px, 0) scale(1.1);
+        opacity: 1;
+    }
+}
+
+@keyframes heroAmbientDriftSecondary {
+    0% {
+        transform: translate3d(24px, 18px, 0) scale(1.06);
+        opacity: 0.6;
+    }
+    100% {
+        transform: translate3d(-44px, -26px, 0) scale(0.94);
+        opacity: 0.95;
+    }
+}
+
+@keyframes heroIllustrationFloat {
+    0% {
+        transform: translate3d(0, 0, 0);
+    }
+    100% {
+        transform: translate3d(0, -6px, 0);
+    }
+}
+
+@keyframes heroStatusPing {
+    0% {
+        transform: scale(1);
+        opacity: 0.75;
+    }
+    75%,
+    100% {
+        transform: scale(2);
+        opacity: 0;
+    }
+}
+
+.hero-pending .hero-fade-in-up {
+    opacity: 0;
+    transform: translateY(16px);
+    animation: none;
+}
+
+.hero-fade-in-up {
+    animation: fadeInUp 600ms ease-out both;
+}
+
+.hero-delay-0 {
+    animation-delay: 0ms;
+}
+
+.hero-delay-150 {
+    animation-delay: 150ms;
+}
+
+.hero-delay-250 {
+    animation-delay: 250ms;
+}
+
+.hero-delay-350 {
+    animation-delay: 350ms;
+}
+
+.hero-delay-450 {
+    animation-delay: 450ms;
+}
+
+.hero-illustration-float {
+    animation: heroIllustrationFloat 7s ease-in-out infinite alternate;
+    will-change: transform;
+}
+
+.hero-status-ping {
+    animation: heroStatusPing 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.hero-ambient-primary {
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.28) 0%, rgba(139, 92, 246, 0.14) 45%, rgba(139, 92, 246, 0) 75%);
+    filter: blur(84px);
+    animation: heroAmbientDriftPrimary 16s ease-in-out infinite alternate;
+    will-change: transform, opacity;
+}
+
+.dark .hero-ambient-primary {
+    background: radial-gradient(circle, rgba(109, 40, 217, 0.42) 0%, rgba(99, 102, 241, 0.22) 48%, rgba(99, 102, 241, 0) 75%);
+}
+
+.hero-ambient-secondary {
+    background: radial-gradient(circle, rgba(168, 85, 247, 0.24) 0%, rgba(139, 92, 246, 0.12) 45%, rgba(139, 92, 246, 0) 75%);
+    filter: blur(96px);
+    animation: heroAmbientDriftSecondary 19s ease-in-out infinite alternate;
+    will-change: transform, opacity;
+}
+
+.dark .hero-ambient-secondary {
+    background: radial-gradient(circle, rgba(147, 51, 234, 0.38) 0%, rgba(99, 102, 241, 0.18) 48%, rgba(99, 102, 241, 0) 75%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-pending .hero-fade-in-up,
+    .hero-fade-in-up {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .hero-illustration-float,
+    .hero-status-ping,
+    .hero-ambient-primary,
+    .hero-ambient-secondary {
+        animation: none !important;
+        transform: none !important;
+        will-change: auto;
+    }
+
+    .hero-ambient-primary,
+    .hero-ambient-secondary {
+        opacity: 0.75 !important;
+    }
+}
+
+
+/* --------------------------------------------------------------------------
+ * Dark purple hero composition (design reference)
+ * -------------------------------------------------------------------------- */
+
+.hero-orbit {
+    position: absolute;
+    border-radius: 9999px;
+    border: 1px solid rgba(139, 92, 246, 0.16);
+    pointer-events: none;
+}
+
+.hero-orbit-lg {
+    left: 48%;
+    bottom: -19rem;
+    width: 44rem;
+    height: 44rem;
+}
+
+.hero-orbit-sm {
+    left: 58%;
+    bottom: -5rem;
+    width: 24rem;
+    height: 24rem;
+    border-color: rgba(167, 139, 250, 0.12);
+}
+
+.hero-orbit-dot {
+    position: absolute;
+    height: 0.5rem;
+    width: 0.5rem;
+    border-radius: 9999px;
+    background: #a78bfa;
+    box-shadow: 0 0 18px rgba(167, 139, 250, 0.9);
+}
+
+.hero-orbit-dot-a {
+    left: 57%;
+    bottom: 30%;
+}
+
+.hero-orbit-dot-b {
+    left: 72%;
+    bottom: 9%;
+    height: 0.375rem;
+    width: 0.375rem;
+}
+
+.hero-orbit-dot-c {
+    left: 64%;
+    bottom: 52%;
+    height: 0.3125rem;
+    width: 0.3125rem;
+    opacity: 0.7;
+}
+
+.hero-photo-blob {
+    position: absolute;
+    inset: 10% 5% 0;
+    border-radius: 2.75rem;
+    background: linear-gradient(150deg, rgba(124, 58, 237, 0.9) 0%, rgba(88, 28, 135, 0.6) 45%, rgba(30, 27, 75, 0.05) 100%);
+    filter: blur(3px);
+    opacity: 0.9;
+}
+
+.hero-photo-frame {
+    position: relative;
+    z-index: 10;
+    overflow: hidden;
+    border-radius: 2.75rem;
+    border: 1px solid rgba(167, 139, 250, 0.14);
+    background: linear-gradient(180deg, rgba(139, 92, 246, 0.14), rgba(15, 10, 40, 0));
+    -webkit-mask-image: linear-gradient(to bottom, #000 76%, rgba(0, 0, 0, 0) 100%);
+    mask-image: linear-gradient(to bottom, #000 76%, rgba(0, 0, 0, 0) 100%);
+}
+
+.hero-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    padding-top: 0.5rem;
+    filter: drop-shadow(0 28px 60px rgba(76, 29, 149, 0.55));
+}
+
+.hero-tech-tile {
+    position: absolute;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 3.25rem;
+    width: 3.25rem;
+    border-radius: 1rem;
+    border: 1px solid rgba(167, 139, 250, 0.25);
+    background: rgba(17, 12, 40, 0.72);
+    box-shadow: 0 18px 40px rgba(76, 29, 149, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(12px);
+    animation: heroTechFloat 6s ease-in-out infinite alternate;
+}
+
+.hero-tech-tile-laravel {
+    animation-delay: 0.8s;
+}
+
+.hero-tech-tile-node {
+    animation-delay: 1.6s;
+}
+
+.hero-tech-tile-code {
+    left: -1rem;
+    top: 1.75rem;
+}
+
+.hero-tech-tile-laravel {
+    right: -1.5rem;
+    top: 24%;
+}
+
+.hero-tech-tile-node {
+    right: -1.75rem;
+    bottom: 22%;
+}
+
+@keyframes heroTechFloat {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        transform: translate3d(0, -10px, 0);
+    }
+}
+
+.hero-mouse {
+    position: relative;
+    display: inline-block;
+    height: 1.5rem;
+    width: 1rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(167, 139, 250, 0.5);
+}
+
+.hero-mouse::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0.35rem;
+    height: 0.35rem;
+    width: 0.15rem;
+    transform: translateX(-50%);
+    border-radius: 9999px;
+    background: #a78bfa;
+    animation: heroMouseWheel 1.6s ease-in-out infinite;
+}
+
+@keyframes heroMouseWheel {
+    0%,
+    100% {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+    60% {
+        opacity: 0;
+        transform: translate(-50%, 0.5rem);
+    }
+}
+
+@media (min-width: 640px) {
+    .hero-tech-tile {
+        height: 4.5rem;
+        width: 4.5rem;
+    }
+
+    .hero-tech-tile-code {
+        left: -1.75rem;
+    }
+
+    .hero-tech-tile-laravel {
+        right: -2rem;
+    }
+
+    .hero-tech-tile-node {
+        right: -2rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-tech-tile,
+    .hero-mouse::after {
+        animation: none !important;
+        transform: none !important;
+    }
+}

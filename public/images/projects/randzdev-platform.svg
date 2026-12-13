@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-label="Randz.dev Web Application Interface">
+  <rect width="1280" height="720" fill="#F9FAFB"/>
+  <!-- Top Navbar -->
+  <rect width="1280" height="68" fill="#FFFFFF"/>
+  <line x1="0" y1="68" x2="1280" y2="68" stroke="#E5E7EB" stroke-width="2"/>
+  <rect x="72" y="19" width="30" height="30" rx="8" fill="#4F46E5"/>
+  <text x="80" y="40" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="800">R</text>
+  <text x="114" y="40" fill="#111827" font-family="ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="700">Randz.dev</text>
+  <text x="260" y="39" fill="#4F46E5" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="600">Home</text>
+  <text x="328" y="39" fill="#4B5563" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="500">Projects</text>
+  <text x="410" y="39" fill="#4B5563" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="500">Blog</text>
+  <text x="468" y="39" fill="#4B5563" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="500">Learn</text>
+  <rect x="1116" y="18" width="92" height="32" rx="8" fill="#111827"/>
+  <text x="1137" y="39" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600">Admin</text>
+
+  <!-- Centered Hero UI -->
+  <rect x="520" y="108" width="240" height="28" rx="14" fill="#EEF2FF" stroke="#E0E7FF" stroke-width="1.5"/>
+  <text x="548" y="127" fill="#4338CA" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700">WEB DEVELOPER &amp; BUILDER</text>
+  <text x="435" y="186" fill="#111827" font-family="ui-sans-serif, system-ui, sans-serif" font-size="44" font-weight="800">Hi, I'm </text>
+  <text x="580" y="186" fill="#4F46E5" font-family="ui-sans-serif, system-ui, sans-serif" font-size="44" font-weight="800">Randi.</text>
+  <rect x="360" y="210" width="560" height="12" rx="6" fill="#9CA3AF" fill-opacity="0.45"/>
+  <rect x="430" y="232" width="420" height="12" rx="6" fill="#9CA3AF" fill-opacity="0.35"/>
+  <rect x="478" y="266" width="150" height="40" rx="10" fill="#4F46E5"/>
+  <text x="504" y="291" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="600">View Projects →</text>
+  <rect x="644" y="266" width="150" height="40" rx="10" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="2"/>
+  <text x="671" y="291" fill="#374151" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="600">Start Learning</text>
+
+  <!-- Section Row Preview -->
+  <text x="72" y="368" fill="#111827" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="800">Featured Projects</text>
+  <line x1="72" y1="386" x2="1208" y2="386" stroke="#E5E7EB" stroke-width="2"/>
+
+  <!-- 3 Mini Cards inside UI Capture -->
+  <rect x="72" y="410" width="356" height="270" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="2"/>
+  <rect x="72" y="410" width="356" height="4" rx="2" fill="#4F46E5"/>
+  <rect x="94" y="432" width="312" height="132" rx="8" fill="#EEF2FF"/>
+  <rect x="94" y="582" width="220" height="14" rx="5" fill="#1F2937"/>
+  <rect x="94" y="610" width="280" height="10" rx="5" fill="#9CA3AF" fill-opacity="0.6"/>
+  <rect x="94" y="638" width="76" height="22" rx="11" fill="#F3F4F6"/>
+  <rect x="178" y="638" width="76" height="22" rx="11" fill="#F3F4F6"/>
+
+  <rect x="462" y="410" width="356" height="270" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="2"/>
+  <rect x="462" y="410" width="356" height="4" rx="2" fill="#0EA5E9"/>
+  <rect x="484" y="432" width="312" height="132" rx="8" fill="#F0F9FF"/>
+  <rect x="484" y="582" width="240" height="14" rx="5" fill="#1F2937"/>
+  <rect x="484" y="610" width="270" height="10" rx="5" fill="#9CA3AF" fill-opacity="0.6"/>
+  <rect x="484" y="638" width="84" height="22" rx="11" fill="#F3F4F6"/>
+  <rect x="576" y="638" width="68" height="22" rx="11" fill="#F3F4F6"/>
+
+  <rect x="852" y="410" width="356" height="270" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="2"/>
+  <rect x="852" y="410" width="356" height="4" rx="2" fill="#10B981"/>
+  <rect x="874" y="432" width="312" height="132" rx="8" fill="#ECFDF5"/>
+  <rect x="874" y="582" width="205" height="14" rx="5" fill="#1F2937"/>
+  <rect x="874" y="610" width="285" height="10" rx="5" fill="#9CA3AF" fill-opacity="0.6"/>
+  <rect x="874" y="638" width="90" height="22" rx="11" fill="#F3F4F6"/>
+  <rect x="972" y="638" width="76" height="22" rx="11" fill="#F3F4F6"/>
+</svg>

@@ -5,10 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreLearningPathRequest;
 use App\Http\Requests\UpdateLearningPathRequest;
 use App\Models\LearningPath;
+use App\Support\PublicUpload;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -54,7 +53,7 @@ class LearningPathController extends Controller
             $data['slug'] = Str::slug($data['slug']);
         }
 
-        $data['thumbnail'] = $this->handleThumbnail($request);
+        $data['thumbnail'] = PublicUpload::resolveImage($request, 'thumbnail_file', 'thumbnail', 'learning-paths');
 
         if ($data['status'] === 'published') {
             $data['published_at'] = $data['published_at'] ?? now();
@@ -95,7 +94,13 @@ class LearningPathController extends Controller
             $data['slug'] = Str::slug($data['slug']);
         }
 
-        $data['thumbnail'] = $this->handleThumbnail($request, $learningPath);
+        $data['thumbnail'] = PublicUpload::resolveImage(
+            $request,
+            'thumbnail_file',
+            'thumbnail',
+            'learning-paths',
+            $learningPath->thumbnail,
+        );
 
         if ($data['status'] === 'published') {
             $data['published_at'] = $data['published_at'] ?? $learningPath->published_at ?? now();
@@ -177,46 +182,5 @@ class LearningPathController extends Controller
         }
 
         return $slug;
-    }
-
-    /**
-     * Handle thumbnail file upload and cleanup of old local image.
-     */
-    protected function handleThumbnail(Request $request, ?LearningPath $learningPath = null): ?string
-    {
-        if ($request->hasFile('thumbnail_file')) {
-            $file = $request->file('thumbnail_file');
-            $path = $file->store('learning-paths', 'public');
-            $newUrl = Storage::url($path);
-
-            if ($learningPath && ! empty($learningPath->thumbnail)) {
-                $this->deleteStoredThumbnailIfLocal($learningPath->thumbnail);
-            }
-
-            return $newUrl;
-        }
-
-        if ($request->has('thumbnail')) {
-            return $request->input('thumbnail');
-        }
-
-        return $learningPath?->thumbnail;
-    }
-
-    /**
-     * Delete stored thumbnail file if it is in the public local disk.
-     */
-    protected function deleteStoredThumbnailIfLocal(string $url): void
-    {
-        $storagePrefix = '/storage/';
-        if (str_starts_with($url, $storagePrefix)) {
-            $relativePath = substr($url, strlen($storagePrefix));
-            if (str_contains($relativePath, '..') || str_contains($relativePath, "\0")) {
-                return;
-            }
-            if (str_starts_with($relativePath, 'learning-paths/') && Storage::disk('public')->exists($relativePath)) {
-                Storage::disk('public')->delete($relativePath);
-            }
-        }
     }
 }

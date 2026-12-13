@@ -50,7 +50,7 @@
                         @endif
 
                         <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-purple-100 dark:bg-purple-900/40 text-purple-800 dark:text-purple-300">
-                            {{ ucfirst(str_replace('_', ' ', $post->type)) }}
+                            {{ __(ucfirst(str_replace('_', ' ', $post->type))) }}
                         </span>
 
                         @if ($post->reading_time)

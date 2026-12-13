@@ -496,5 +496,5 @@ test('public layout renders learn navigation link with active state', function (
 
     $responseCatalog->assertOk()
         ->assertSee(route('learn.index'))
-        ->assertSee('text-indigo-600 font-semibold');
+        ->assertSee('after:bg-gradient-to-r');
 });

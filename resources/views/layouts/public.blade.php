@@ -7,6 +7,9 @@
 
         <title>{{ isset($title) ? $title . ' — ' . config('app.name', 'Randz.dev') : config('app.name', 'Randz.dev') . ' — Portfolio' }}</title>
 
+        <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+        <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+
         @if (! empty($metaRobots))
             <meta name="robots" content="{{ $metaRobots }}">
         @endif
@@ -23,7 +26,7 @@
             $pageTitle = isset($title) ? trim(strip_tags((string) $title)) : config('app.name', 'Randz.dev') . ' — Portfolio';
             $pageDescription = ! empty($metaDescription)
                 ? trim(strip_tags((string) $metaDescription))
-                : config('portfolio.profile.headline', 'I build web applications and document what I learn about programming.');
+                : __(config('portfolio.profile.headline', 'I develop functional web applications, build backend systems, and solve real-world problems through practical software solutions.'));
             $pageUrl = ! empty($canonicalUrl) ? (string) $canonicalUrl : url()->current();
             $pageType = ! empty($metaType) ? (string) $metaType : 'website';
             $pageImage = ! empty($metaImage) ? (string) $metaImage : null;
@@ -69,55 +72,55 @@
             })();
         </script>
 
+        @stack('head-scripts')
+
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans antialiased bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 flex flex-col min-h-screen transition-colors duration-200">
         <!-- Navigation -->
-        <header class="bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm border-b border-gray-200 dark:border-gray-800 sticky top-0 z-30 transition-colors duration-200">
+        <header x-data="{ mobileMenuOpen: false }"
+                @keydown.escape.window="mobileMenuOpen = false"
+                class="bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm border-b border-gray-200 dark:border-gray-800 sticky top-0 z-30 transition-colors duration-200">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex justify-between h-16 items-center">
                     <div class="flex items-center space-x-8">
-                        <a href="{{ url('/') }}" class="flex items-center space-x-2 font-bold text-lg text-gray-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 transition">
-                            <x-application-logo class="h-8 w-auto fill-current text-indigo-600 dark:text-indigo-400" />
-                            <span>{{ config('app.name', 'Randz.dev') }}</span>
+                        <a href="{{ url('/') }}" class="group flex items-center gap-2.5 font-bold text-lg text-gray-900 dark:text-white">
+                            <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 text-sm font-black text-white shadow-lg shadow-violet-500/30">R</span>
+                            <span class="tracking-tight transition group-hover:text-violet-600 dark:group-hover:text-violet-300">{{ config('app.name', 'Randz.dev') }}</span>
                         </a>
 
-                        <nav class="hidden md:flex space-x-6 text-sm font-medium">
+                        <nav aria-label="{{ __('Primary Navigation') }}" class="hidden md:flex space-x-6 text-sm font-medium">
                             <a href="{{ route('home') }}"
-                               class="transition {{ request()->routeIs('home') ? 'text-indigo-600 font-semibold dark:text-indigo-400' : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white' }}">
+                               class="relative transition {{ request()->routeIs('home') ? 'font-semibold text-gray-900 after:absolute after:-bottom-0.5 after:left-0 after:h-0.5 after:w-full after:rounded-full after:bg-gradient-to-r after:from-violet-500 after:to-indigo-500 dark:text-white' : 'text-gray-600 dark:text-gray-300 hover:text-violet-600 dark:hover:text-violet-300' }}">
                                 {{ __('Home') }}
                             </a>
                             <a href="{{ route('about') }}"
-                               class="transition {{ request()->routeIs('about') ? 'text-indigo-600 font-semibold dark:text-indigo-400' : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white' }}">
+                               class="relative transition {{ request()->routeIs('about') ? 'font-semibold text-gray-900 after:absolute after:-bottom-0.5 after:left-0 after:h-0.5 after:w-full after:rounded-full after:bg-gradient-to-r after:from-violet-500 after:to-indigo-500 dark:text-white' : 'text-gray-600 dark:text-gray-300 hover:text-violet-600 dark:hover:text-violet-300' }}">
                                 {{ __('About') }}
                             </a>
                             <a href="{{ route('projects.index') }}"
-                               class="transition {{ request()->routeIs('projects.*') ? 'text-indigo-600 font-semibold dark:text-indigo-400' : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white' }}">
+                               class="relative transition {{ request()->routeIs('projects.*') ? 'font-semibold text-gray-900 after:absolute after:-bottom-0.5 after:left-0 after:h-0.5 after:w-full after:rounded-full after:bg-gradient-to-r after:from-violet-500 after:to-indigo-500 dark:text-white' : 'text-gray-600 dark:text-gray-300 hover:text-violet-600 dark:hover:text-violet-300' }}">
                                 {{ __('Projects') }}
                             </a>
                             <a href="{{ route('blog.index') }}"
-                               class="transition {{ request()->routeIs('blog.*') ? 'text-indigo-600 font-semibold dark:text-indigo-400' : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white' }}">
+                               class="relative transition {{ request()->routeIs('blog.*') ? 'font-semibold text-gray-900 after:absolute after:-bottom-0.5 after:left-0 after:h-0.5 after:w-full after:rounded-full after:bg-gradient-to-r after:from-violet-500 after:to-indigo-500 dark:text-white' : 'text-gray-600 dark:text-gray-300 hover:text-violet-600 dark:hover:text-violet-300' }}">
                                 {{ __('Blog') }}
                             </a>
                             <a href="{{ route('learn.index') }}"
-                               class="transition {{ request()->routeIs('learn.*') ? 'text-indigo-600 font-semibold dark:text-indigo-400' : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white' }}">
+                               class="relative transition {{ request()->routeIs('learn.*') ? 'font-semibold text-gray-900 after:absolute after:-bottom-0.5 after:left-0 after:h-0.5 after:w-full after:rounded-full after:bg-gradient-to-r after:from-violet-500 after:to-indigo-500 dark:text-white' : 'text-gray-600 dark:text-gray-300 hover:text-violet-600 dark:hover:text-violet-300' }}">
                                 {{ __('Learn') }}
                             </a>
                             <a href="{{ route('contact') }}"
-                               class="transition {{ request()->routeIs('contact*') ? 'text-indigo-600 font-semibold dark:text-indigo-400' : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white' }}">
+                               class="relative transition {{ request()->routeIs('contact*') ? 'font-semibold text-gray-900 after:absolute after:-bottom-0.5 after:left-0 after:h-0.5 after:w-full after:rounded-full after:bg-gradient-to-r after:from-violet-500 after:to-indigo-500 dark:text-white' : 'text-gray-600 dark:text-gray-300 hover:text-violet-600 dark:hover:text-violet-300' }}">
                                 {{ __('Contact') }}
-                            </a>
-                            <a href="{{ route('search') }}"
-                               class="transition {{ request()->routeIs('search') ? 'text-indigo-600 font-semibold dark:text-indigo-400' : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white' }}">
-                                {{ __('Search') }}
                             </a>
                         </nav>
                     </div>
 
-                    <div class="flex items-center space-x-2 sm:space-x-3">
+                    <div class="flex items-center gap-1.5 sm:gap-2.5">
                         <a href="{{ route('search') }}"
-                           class="transition {{ request()->routeIs('search') ? 'text-indigo-600 dark:text-indigo-400' : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white' }} p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                           class="inline-flex transition {{ request()->routeIs('search') ? 'text-indigo-600 dark:text-indigo-400' : 'text-gray-600 dark:text-gray-300 hover:text-violet-600 dark:hover:text-violet-300' }} p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                            title="{{ __('Search') }}"
                            aria-label="{{ __('Search') }}">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -125,38 +128,256 @@
                             </svg>
                         </a>
 
+                        {{-- Language Switcher (EN / ID) --}}
+                        <div class="inline-flex items-center rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-100/80 dark:bg-gray-800/80 p-0.5 text-[11px] sm:text-xs font-semibold"
+                             role="group"
+                             aria-label="{{ __('Language selector') }}"
+                             data-language-switcher>
+                            <form method="POST" action="{{ route('locale.update') }}" class="inline">
+                                @csrf
+                                <input type="hidden" name="locale" value="en">
+                                <button type="submit"
+                                        data-set-locale="en"
+                                        aria-pressed="{{ app()->getLocale() === 'en' ? 'true' : 'false' }}"
+                                        class="px-2 py-1 rounded-lg transition cursor-pointer {{ app()->getLocale() === 'en' ? 'bg-white dark:bg-gray-700 text-violet-600 dark:text-violet-300 shadow-xs' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white' }}">
+                                    EN
+                                </button>
+                            </form>
+                            <form method="POST" action="{{ route('locale.update') }}" class="inline">
+                                @csrf
+                                <input type="hidden" name="locale" value="id">
+                                <button type="submit"
+                                        data-set-locale="id"
+                                        aria-pressed="{{ app()->getLocale() === 'id' ? 'true' : 'false' }}"
+                                        class="px-2 py-1 rounded-lg transition cursor-pointer {{ app()->getLocale() === 'id' ? 'bg-white dark:bg-gray-700 text-violet-600 dark:text-violet-300 shadow-xs' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white' }}">
+                                    ID
+                                </button>
+                            </form>
+                        </div>
+
                         {{-- Theme Toggle Component --}}
                         <x-theme-toggle />
 
+                        <div class="hidden sm:flex items-center gap-2">
+                            @auth
+                                <a href="{{ route('dashboard') }}" class="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition px-2 py-1">
+                                    {{ __('Dashboard') }}
+                                </a>
+                            @else
+                                <a href="{{ route('login') }}" class="text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-violet-600 dark:hover:text-violet-300 transition px-2 py-1">
+                                    {{ __('Log in') }}
+                                </a>
+                                @if (Route::has('register'))
+                                    <a href="{{ route('register') }}" class="inline-flex items-center px-3.5 py-1.5 bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 text-xs font-semibold rounded-lg hover:bg-gray-800 dark:hover:bg-gray-200 transition">
+                                        {{ __('Register') }}
+                                    </a>
+                                @endif
+                            @endauth
+                        </div>
+
+                        <button type="button"
+                                @click="mobileMenuOpen = ! mobileMenuOpen"
+                                :aria-expanded="mobileMenuOpen.toString()"
+                                aria-controls="mobile-public-navigation"
+                                aria-label="{{ __('Toggle navigation menu') }}"
+                                data-mobile-nav-trigger
+                                class="md:hidden inline-flex items-center justify-center p-2 rounded-xl text-gray-600 dark:text-gray-300 hover:text-violet-600 dark:hover:text-violet-300 hover:bg-gray-100 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition">
+                            <svg :class="{'hidden': mobileMenuOpen, 'block': ! mobileMenuOpen}" class="block h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                            </svg>
+                            <svg :class="{'block': mobileMenuOpen, 'hidden': ! mobileMenuOpen}" class="hidden h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Navigation Drawer -->
+            <div id="mobile-public-navigation"
+                 data-mobile-nav-menu
+                 :class="{'block': mobileMenuOpen, 'hidden': ! mobileMenuOpen}"
+                 class="hidden md:hidden border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 transition-colors duration-200">
+                <nav aria-label="{{ __('Mobile Navigation') }}" class="px-4 py-3 space-y-1 text-sm font-medium">
+                    <a href="{{ route('home') }}"
+                       class="block px-3 py-2 rounded-lg transition {{ request()->routeIs('home') ? 'bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 font-semibold' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800' }}">
+                        {{ __('Home') }}
+                    </a>
+                    <a href="{{ route('about') }}"
+                       class="block px-3 py-2 rounded-lg transition {{ request()->routeIs('about') ? 'bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 font-semibold' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800' }}">
+                        {{ __('About') }}
+                    </a>
+                    <a href="{{ route('projects.index') }}"
+                       class="block px-3 py-2 rounded-lg transition {{ request()->routeIs('projects.*') ? 'bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 font-semibold' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800' }}">
+                        {{ __('Projects') }}
+                    </a>
+                    <a href="{{ route('blog.index') }}"
+                       class="block px-3 py-2 rounded-lg transition {{ request()->routeIs('blog.*') ? 'bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 font-semibold' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800' }}">
+                        {{ __('Blog') }}
+                    </a>
+                    <a href="{{ route('learn.index') }}"
+                       class="block px-3 py-2 rounded-lg transition {{ request()->routeIs('learn.*') ? 'bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 font-semibold' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800' }}">
+                        {{ __('Learn') }}
+                    </a>
+                    <a href="{{ route('contact') }}"
+                       class="block px-3 py-2 rounded-lg transition {{ request()->routeIs('contact*') ? 'bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 font-semibold' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800' }}">
+                        {{ __('Contact') }}
+                    </a>
+
+                    <div class="sm:hidden pt-3 mt-2 border-t border-gray-200 dark:border-gray-800 flex items-center gap-3 px-1">
                         @auth
-                            <a href="{{ route('dashboard') }}" class="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition px-2 py-1">
+                            <a href="{{ route('dashboard') }}" class="w-full text-center px-3 py-2 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition">
                                 {{ __('Dashboard') }}
                             </a>
                         @else
-                            <a href="{{ route('login') }}" class="text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition px-2 py-1">
+                            <a href="{{ route('login') }}" class="flex-1 text-center px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition">
                                 {{ __('Log in') }}
                             </a>
                             @if (Route::has('register'))
-                                <a href="{{ route('register') }}" class="inline-flex items-center px-3.5 py-1.5 bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 text-xs font-semibold rounded-lg hover:bg-gray-800 dark:hover:bg-gray-200 transition">
+                                <a href="{{ route('register') }}" class="flex-1 text-center px-3 py-2 rounded-lg bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 font-semibold hover:bg-gray-800 dark:hover:bg-gray-200 transition">
                                     {{ __('Register') }}
                                 </a>
                             @endif
                         @endauth
                     </div>
-                </div>
+                </nav>
             </div>
         </header>
 
         <!-- Main Content -->
-        <main class="flex-grow">
+        <main class="grow">
             {{ $slot }}
         </main>
 
         <!-- Footer -->
-        <footer class="bg-white dark:bg-gray-950 border-t border-gray-200 dark:border-gray-800 mt-16 py-8 transition-colors duration-200">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-sm text-gray-500 dark:text-gray-400 space-y-2">
-                <p>&copy; {{ date('Y') }} {{ config('app.name', 'Randz.dev') }}. {{ __('Portfolio & Programming Learning Platform.') }}</p>
-                <p class="text-xs text-gray-400 dark:text-gray-500">{{ __('Build. Learn. Document. Share.') }}</p>
+        <footer class="bg-white dark:bg-gray-950 border-t border-gray-200 dark:border-gray-800 mt-16 transition-colors duration-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 pb-10 border-b border-gray-200 dark:border-gray-800">
+                    {{-- Brand & Status Column --}}
+                    <div class="sm:col-span-2 lg:col-span-5 space-y-4">
+                        <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5 font-bold text-lg text-gray-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 transition">
+                            <x-application-logo class="h-7 w-auto fill-current text-indigo-600 dark:text-indigo-400" />
+                            <span>{{ config('app.name', 'Randz.dev') }}</span>
+                        </a>
+
+                        <p class="text-sm text-gray-600 dark:text-gray-400 max-w-sm leading-relaxed">
+                            {{ __(config('portfolio.profile.headline', 'I develop functional web applications, build backend systems, and solve real-world problems through practical software solutions.')) }}
+                        </p>
+
+                        <div>
+                            <a href="{{ url('/up') }}"
+                               rel="nofollow"
+                               class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                                <span>{{ __('All systems operational') }}</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    {{-- Quick Navigation Column --}}
+                    <div class="lg:col-span-2 space-y-3">
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-900 dark:text-gray-100">
+                            {{ __('Navigation') }}
+                        </h3>
+                        <ul class="space-y-2.5 text-sm text-gray-600 dark:text-gray-400">
+                            <li>
+                                <a href="{{ route('home') }}" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">
+                                    {{ __('Home') }}
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ route('projects.index') }}" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">
+                                    {{ __('Projects') }}
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ route('learn.index') }}" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">
+                                    {{ __('Learning') }}
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ route('blog.index') }}" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">
+                                    {{ __('Blog') }}
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    {{-- Resources & Contact Column --}}
+                    <div class="lg:col-span-2 space-y-3">
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-900 dark:text-gray-100">
+                            {{ __('Resources') }}
+                        </h3>
+                        <ul class="space-y-2.5 text-sm text-gray-600 dark:text-gray-400">
+                            <li>
+                                <a href="{{ route('about') }}" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">
+                                    {{ __('About') }}
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ route('contact') }}" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">
+                                    {{ __('Contact') }}
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ route('sitemap') }}" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">
+                                    {{ __('Sitemap') }}
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    {{-- Connect / Social Column --}}
+                    <div class="sm:col-span-2 lg:col-span-3 space-y-3">
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-900 dark:text-gray-100">
+                            {{ __('Connect') }}
+                        </h3>
+                        <ul class="space-y-2.5 text-sm text-gray-600 dark:text-gray-400">
+                            @if (! empty(config('portfolio.social.github')))
+                                <li>
+                                    <a href="{{ config('portfolio.social.github') }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="group inline-flex items-center gap-2.5 hover:text-indigo-600 dark:hover:text-indigo-300 transition-colors duration-200">
+                                        <span class="inline-flex items-center justify-center w-7 h-7 rounded-md bg-gray-100 dark:bg-slate-800/60 border border-gray-200 dark:border-slate-700 text-gray-500 dark:text-slate-400 group-hover:bg-indigo-50 dark:group-hover:bg-indigo-500/10 group-hover:border-indigo-300 dark:group-hover:border-indigo-500/40 group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors duration-200 shrink-0">
+                                            <x-si-github class="w-4 h-4" aria-hidden="true" />
+                                        </span>
+                                        <span>{{ __('GitHub') }}</span>
+                                    </a>
+                                </li>
+                            @endif
+                            @if (! empty(config('portfolio.social.linkedin')))
+                                <li>
+                                    <a href="{{ config('portfolio.social.linkedin') }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="group inline-flex items-center gap-2.5 hover:text-indigo-600 dark:hover:text-indigo-300 transition-colors duration-200">
+                                        <span class="inline-flex items-center justify-center w-7 h-7 rounded-md bg-gray-100 dark:bg-slate-800/60 border border-gray-200 dark:border-slate-700 text-gray-500 dark:text-slate-400 group-hover:bg-indigo-50 dark:group-hover:bg-indigo-500/10 group-hover:border-indigo-300 dark:group-hover:border-indigo-500/40 group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors duration-200 shrink-0">
+                                            <x-linkedin-icon class="w-4 h-4" aria-hidden="true" />
+                                        </span>
+                                        <span>{{ __('LinkedIn') }}</span>
+                                    </a>
+                                </li>
+                            @endif
+                            @if (! empty(config('portfolio.social.email')))
+                                <li>
+                                    <a href="mailto:{{ config('portfolio.social.email') }}"
+                                       class="group inline-flex items-center gap-2.5 hover:text-indigo-600 dark:hover:text-indigo-300 transition-colors duration-200">
+                                        <span class="inline-flex items-center justify-center w-7 h-7 rounded-md bg-gray-100 dark:bg-slate-800/60 border border-gray-200 dark:border-slate-700 text-gray-500 dark:text-slate-400 group-hover:bg-indigo-50 dark:group-hover:bg-indigo-500/10 group-hover:border-indigo-300 dark:group-hover:border-indigo-500/40 group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors duration-200 shrink-0">
+                                            <x-heroicon-o-envelope class="w-4 h-4" aria-hidden="true" />
+                                        </span>
+                                        <span>{{ config('portfolio.social.email') }}</span>
+                                    </a>
+                                </li>
+                            @endif
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500 dark:text-gray-400">
+                    <p>&copy; {{ date('Y') }} {{ config('app.name', 'Randz.dev') }}. {{ __('Portfolio & Programming Learning Platform.') }}</p>
+                    <p class="text-gray-400 dark:text-gray-500">{{ __('Build. Learn. Document. Share.') }}</p>
+                </div>
             </div>
         </footer>
     </body>

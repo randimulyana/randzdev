@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Certificate;
 use App\Models\LearningPath;
 use App\Models\Post;
 use App\Models\Project;
@@ -56,6 +57,13 @@ class PublicHomeController extends Controller
         $languages = config('portfolio.languages', []);
         $journey = config('portfolio.journey', []);
         $skills = config('portfolio.skills', []);
+        $featuredCertificates = Certificate::query()
+            ->published()
+            ->orderByDesc('featured')
+            ->orderBy('sort_order')
+            ->orderByDesc('issued_at')
+            ->limit(4)
+            ->get();
 
         return view('about', compact(
             'profile',
@@ -65,7 +73,8 @@ class PublicHomeController extends Controller
             'certifications',
             'languages',
             'journey',
-            'skills'
+            'skills',
+            'featuredCertificates'
         ));
     }
 }

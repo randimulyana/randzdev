@@ -115,6 +115,78 @@
                 </div>
             </div>
 
+            {{-- Modules Table Section --}}
+            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm border border-transparent dark:border-gray-700 sm:rounded-lg">
+                <div class="p-6 text-gray-900 dark:text-gray-100 space-y-4">
+                    <div class="flex items-center justify-between flex-wrap gap-3 border-b border-gray-200 dark:border-gray-700 pb-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">{{ __('Modules in this Learning Path') }}</h3>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">{{ __('Group lessons into tutorial sets, ebooks, or workshops.') }}</p>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <a href="{{ route('admin.learning-paths.modules.index', $learningPath) }}" class="inline-flex items-center px-3 py-1.5 bg-white border border-gray-300 dark:border-gray-600 rounded-md font-semibold text-xs text-gray-700 dark:text-gray-300 uppercase tracking-widest hover:bg-gray-50 dark:hover:bg-gray-700/40 focus:outline-none transition">
+                                {{ __('Manage Modules') }}
+                            </a>
+                            @can('create', [App\Models\Module::class, $learningPath])
+                                <a href="{{ route('admin.learning-paths.modules.create', $learningPath) }}" class="inline-flex items-center px-3 py-1.5 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700 focus:outline-none transition">
+                                    {{ __('Add Module') }}
+                                </a>
+                            @endcan
+                        </div>
+                    </div>
+
+                    @if ($modules->isEmpty())
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                            {{ __('No modules yet. Lessons are shown as one flat list until you create a module.') }}
+                        </p>
+                    @else
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700 text-left text-sm">
+                                <thead class="bg-gray-50 dark:bg-gray-700/50 text-gray-500 dark:text-gray-400 uppercase tracking-wider font-medium text-xs">
+                                    <tr>
+                                        <th scope="col" class="px-4 py-3">{{ __('Order') }}</th>
+                                        <th scope="col" class="px-6 py-3">{{ __('Module') }}</th>
+                                        <th scope="col" class="px-4 py-3">{{ __('Type') }}</th>
+                                        <th scope="col" class="px-4 py-3">{{ __('Lessons') }}</th>
+                                        <th scope="col" class="px-4 py-3">{{ __('Status') }}</th>
+                                        <th scope="col" class="px-6 py-3 text-right">{{ __('Actions') }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-800">
+                                    @foreach ($modules as $module)
+                                        <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/40">
+                                            <td class="px-4 py-4 whitespace-nowrap text-xs font-mono font-bold text-gray-700 dark:text-gray-300">#{{ $module->order }}</td>
+                                            <td class="px-6 py-4">
+                                                <div class="font-medium text-gray-900 dark:text-gray-100">{{ $module->title }}</div>
+                                                <div class="text-xs text-gray-500 dark:text-gray-400 font-mono">{{ $module->slug }}</div>
+                                            </td>
+                                            <td class="px-4 py-4 whitespace-nowrap">
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">
+                                                    {{ __($module->typeLabel()) }}
+                                                </span>
+                                            </td>
+                                            <td class="px-4 py-4 whitespace-nowrap text-xs text-gray-600 dark:text-gray-300">{{ $module->lessons_count }}</td>
+                                            <td class="px-4 py-4 whitespace-nowrap">
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium {{ $module->status === 'published' ? 'bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300' : 'bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200' }}">
+                                                    {{ ucfirst($module->status) }}
+                                                </span>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-right">
+                                                @can('update', $module)
+                                                    <a href="{{ route('admin.learning-paths.modules.edit', [$learningPath, $module]) }}" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-900 dark:hover:text-indigo-300 font-medium text-xs">
+                                                        {{ __('Edit') }}
+                                                    </a>
+                                                @endcan
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    @endif
+                </div>
+            </div>
+
             {{-- Lessons Table Section --}}
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm border border-transparent dark:border-gray-700 sm:rounded-lg">
                 <div class="p-6 text-gray-900 dark:text-gray-100 space-y-4">
@@ -141,6 +213,7 @@
                                 <tr>
                                     <th scope="col" class="px-4 py-3">{{ __('Order') }}</th>
                                     <th scope="col" class="px-6 py-3">{{ __('Title') }}</th>
+                                    <th scope="col" class="px-4 py-3">{{ __('Module') }}</th>
                                     <th scope="col" class="px-4 py-3">{{ __('Status') }}</th>
                                     <th scope="col" class="px-4 py-3">{{ __('Published At') }}</th>
                                     <th scope="col" class="px-6 py-3 text-right">{{ __('Actions') }}</th>
@@ -183,6 +256,13 @@
                                         <td class="px-6 py-4 font-medium text-gray-900 dark:text-gray-100 whitespace-nowrap">
                                             <div class="font-medium text-gray-900 dark:text-gray-100">{{ $lesson->title }}</div>
                                             <div class="text-xs text-gray-500 dark:text-gray-400 font-mono">{{ $lesson->slug }}</div>
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-xs">
+                                            @if ($lesson->module)
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-semibold">{{ $lesson->module->title }}</span>
+                                            @else
+                                                <span class="text-gray-400 dark:text-gray-500">{{ __('Ungrouped') }}</span>
+                                            @endif
                                         </td>
                                         <td class="px-4 py-4 whitespace-nowrap">
                                             @php
@@ -241,7 +321,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="5" class="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
+                                        <td colspan="6" class="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
                                             {{ __('No lessons added yet. Click "+ Add Lesson" to create the first lesson.') }}
                                         </td>
                                     </tr>

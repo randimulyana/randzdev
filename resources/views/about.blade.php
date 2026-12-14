@@ -3,12 +3,44 @@
     <x-slot:metaDescription>{{ __('Learn more about :name, software engineering background, developer journey, and technical skillset.', ['name' => $profile['name'] ?? 'Randi']) }}</x-slot:metaDescription>
     <x-slot:canonicalUrl>{{ route('about') }}</x-slot:canonicalUrl>
 
+    @php
+        $rawCvUrl = $profile['cv_url'] ?? null;
+        $cvUrl = is_string($rawCvUrl) ? trim($rawCvUrl) : '';
+        $hasValidCvUrl = $cvUrl !== '' && \Illuminate\Support\Str::startsWith($cvUrl, ['http://', 'https://', '/']);
+        $openToWork = (bool) ($profile['open_to_work'] ?? false);
+        $targetRoles = config('portfolio.target_roles', []);
+        $highlights = config('portfolio.highlights', []);
+    @endphp
+
     <div class="py-12 space-y-16">
-        {{-- Profile Header Card --}}
-        <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        {{-- Sticky In-Page Subnav --}}
+        <nav aria-label="{{ __('About Sections') }}"
+             class="sticky top-16 z-20 -mt-12 border-b border-gray-200/80 dark:border-gray-800 bg-gray-50/90 dark:bg-gray-900/90 backdrop-blur-sm">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                <ul class="flex items-center gap-1.5 overflow-x-auto py-2.5 text-sm font-medium">
+                    @foreach ([
+                        ['anchor' => 'about-me', 'label' => __('About Me')],
+                        ['anchor' => 'experience', 'label' => __('Experience')],
+                        ['anchor' => 'skills', 'label' => __('Skills')],
+                        ['anchor' => 'journey', 'label' => __('Journey')],
+                        ['anchor' => 'education', 'label' => __('Education')],
+                        ['anchor' => 'certifications', 'label' => __('Certifications')],
+                    ] as $sectionLink)
+                        <li class="shrink-0">
+                            <a href="#{{ $sectionLink['anchor'] }}"
+                               class="inline-flex items-center whitespace-nowrap rounded-lg px-3 py-1.5 text-gray-600 dark:text-gray-400 hover:bg-white dark:hover:bg-gray-800 hover:text-violet-600 dark:hover:text-violet-300 hover:shadow-sm transition">
+                                {{ $sectionLink['label'] }}
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </nav>
+
+        {{-- Profile Header --}}
+        <section id="about-me" class="scroll-mt-36 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             <div class="bg-white dark:bg-gray-800 rounded-3xl border border-gray-200 dark:border-gray-700 p-8 sm:p-12 shadow-sm space-y-8">
                 <div class="flex flex-col sm:flex-row items-center sm:items-start gap-8">
-                    {{-- Avatar / Initials --}}
                     <div class="flex-shrink-0">
                         @if (! empty($profile['avatar']))
                             <img src="{{ $profile['avatar'] }}" alt="{{ $profile['name'] ?? 'Randi' }}" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover border-4 border-indigo-50 dark:border-indigo-950/60 shadow-sm">
@@ -19,22 +51,54 @@
                         @endif
                     </div>
 
-                    {{-- Profile Info --}}
                     <div class="flex-1 space-y-4 text-center sm:text-left">
-                        <div>
-                            <div class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 mb-2">
+                        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300">
                                 {{ __($profile['role'] ?? 'Web Developer & Software Engineer') }}
-                            </div>
-                            <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900 dark:text-white tracking-tight">
-                                {{ $profile['name'] ?? 'Randi' }}
-                            </h1>
+                            </span>
+                            @if ($openToWork)
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                                    {{ __('Open to Work') }}
+                                </span>
+                            @endif
                         </div>
+
+                        <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900 dark:text-white tracking-tight">
+                            {{ $profile['name'] ?? 'Randi' }}
+                        </h1>
 
                         <p class="text-base sm:text-lg text-gray-600 dark:text-gray-300 leading-relaxed font-normal">
                             {{ ! empty($profile['bio']) ? __($profile['bio']) : '' }}
                         </p>
 
-                        {{-- Metadata Pills: Location, Education, Current Focus --}}
+                        @if (! empty($targetRoles))
+                            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                                @foreach ($targetRoles as $targetRole)
+                                    <span class="inline-flex items-center rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/50 px-2.5 py-1 text-xs font-semibold text-gray-700 dark:text-gray-300">
+                                        {{ __($targetRole) }}
+                                    </span>
+                                @endforeach
+                            </div>
+                        @endif
+
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center sm:justify-start gap-3 pt-2">
+                            @if ($hasValidCvUrl)
+                                <a href="{{ $cvUrl }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:from-violet-500 hover:to-indigo-500 transition">
+                                    <x-heroicon-o-arrow-down-tray class="h-4 w-4" aria-hidden="true" />
+                                    <span>{{ __('Download CV') }}</span>
+                                </a>
+                            @endif
+                            <a href="{{ route('contact') }}"
+                               class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-5 py-3 text-sm font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                                <x-heroicon-o-envelope class="h-4 w-4" aria-hidden="true" />
+                                <span>{{ __('Contact Me') }}</span>
+                            </a>
+                        </div>
+
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 text-sm text-gray-600 dark:text-gray-300 text-left">
                             @if (! empty($profile['location']))
                                 <div class="bg-gray-50 dark:bg-gray-700/50 border border-gray-100 dark:border-gray-700 rounded-xl p-3.5 flex items-start space-x-3">
@@ -75,7 +139,6 @@
                             @endif
                         </div>
 
-                        {{-- Social Profiles --}}
                         @if (! empty($social))
                             <div class="flex items-center justify-center sm:justify-start space-x-4 pt-3 border-t border-gray-100 dark:border-gray-700 text-sm">
                                 @if (! empty($social['github']))
@@ -103,15 +166,26 @@
                     </div>
                 </div>
             </div>
+
+            @if (! empty($highlights))
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    @foreach ($highlights as $highlight)
+                        <div class="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4 sm:p-5 shadow-sm">
+                            <p class="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white">{{ $highlight['value'] }}</p>
+                            <p class="mt-1 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">{{ __($highlight['label']) }}</p>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
         </section>
 
         {{-- Work Experience --}}
         @if (! empty($experience))
-            <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <section id="experience" class="scroll-mt-36 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
                 <div class="space-y-3 border-b border-gray-200 dark:border-gray-800 pb-5">
                     <p class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.25em] text-violet-600 dark:text-violet-400">
                         <span class="h-1.5 w-1.5 rounded-full bg-violet-500" aria-hidden="true"></span>
-                        01 / {{ __('Introductions') }}
+                        01 / {{ __('Experience') }}
                     </p>
                     <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
                         {{ __('Professional Experience') }}
@@ -180,8 +254,8 @@
             </section>
         @endif
 
-        {{-- Developer Journey Section --}}
-        <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        {{-- Developer Journey --}}
+        <section id="journey" class="scroll-mt-36 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
             <div class="space-y-3 border-b border-gray-200 dark:border-gray-800 pb-5">
                 <p class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.25em] text-violet-600 dark:text-violet-400">
                     <span class="h-1.5 w-1.5 rounded-full bg-violet-500" aria-hidden="true"></span>
@@ -198,7 +272,6 @@
             <div class="relative border-l-2 border-violet-200 dark:border-violet-900/60 ml-4 sm:ml-6 space-y-6 py-2">
                 @foreach ($journey as $step)
                     <div class="relative pl-6 sm:pl-8 group">
-                        {{-- Timeline Marker Dot --}}
                         <div class="absolute -left-2.5 top-5 w-5 h-5 rounded-full border-4 border-gray-50 dark:border-gray-900 bg-violet-600 dark:bg-violet-500 shadow group-hover:scale-125 transition"></div>
 
                         <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-5 sm:p-6 shadow-sm space-y-2">
@@ -217,18 +290,22 @@
             </div>
         </section>
 
-        {{-- Categorized Technical Skills --}}
-        <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-            <div class="border-b border-gray-200 dark:border-gray-800 pb-4">
+        {{-- Technical Skills --}}
+        <section id="skills" class="scroll-mt-36 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div class="space-y-3 border-b border-gray-200 dark:border-gray-800 pb-5">
+                <p class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.25em] text-violet-600 dark:text-violet-400">
+                    <span class="h-1.5 w-1.5 rounded-full bg-violet-500" aria-hidden="true"></span>
+                    03 / {{ __('Skills') }}
+                </p>
                 <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
                     {{ __('Technical Competencies') }}
                 </h2>
-                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                <p class="text-sm text-gray-500 dark:text-gray-400">
                     {{ __('Core languages, frameworks, and tools used to build maintainable software systems.') }}
                 </p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 @foreach ($skills as $categoryTitle => $skillItems)
                     <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm space-y-4">
                         <h3 class="text-base font-bold text-gray-900 dark:text-white border-b border-gray-100 dark:border-gray-700 pb-2">
@@ -245,92 +322,50 @@
                 @endforeach
             </div>
         </section>
-        {{-- Education & Certifications --}}
-        @if (! empty($educationHistory) || ! empty($certifications) || ! empty($languages))
-            <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-                <div class="border-b border-gray-200 dark:border-gray-800 pb-4">
-                    <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
-                        {{ __('Education & Certifications') }}
-                    </h2>
-                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                        {{ __('Formal education, professional certifications, and languages.') }}
-                    </p>
-                </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-                    @if (! empty($educationHistory))
-                        <div class="space-y-4">
-                            <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                                {{ __('Education') }}
+        {{-- Education & Languages --}}
+        <section id="education" class="scroll-mt-36 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div class="space-y-3 border-b border-gray-200 dark:border-gray-800 pb-5">
+                <p class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.25em] text-violet-600 dark:text-violet-400">
+                    <span class="h-1.5 w-1.5 rounded-full bg-violet-500" aria-hidden="true"></span>
+                    04 / {{ __('Education') }}
+                </p>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
+                    {{ __('Education & Languages') }}
+                </h2>
+                <p class="text-sm text-gray-500 dark:text-gray-400">
+                    {{ __('Formal education and the languages I work and communicate in.') }}
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                <div class="space-y-4">
+                    @foreach ($educationHistory as $education)
+                        <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm space-y-2">
+                            <h3 class="text-base font-bold text-gray-900 dark:text-white">
+                                {{ __($education['degree']) }}
                             </h3>
-
-                            @foreach ($educationHistory as $education)
-                                <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm space-y-2">
-                                    <h4 class="text-base font-bold text-gray-900 dark:text-white">
-                                        {{ __($education['degree']) }}
-                                    </h4>
-                                    <p class="text-sm text-gray-600 dark:text-gray-300">
-                                        {{ __($education['school']) }}
-                                        @if (! empty($education['location']))
-                                            <span class="text-gray-400 dark:text-gray-500" aria-hidden="true">·</span>
-                                            {{ __($education['location']) }}
-                                        @endif
-                                    </p>
-                                    <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
-                                        @if (! empty($education['period']))
-                                            <span class="inline-flex items-center rounded-full bg-gray-100 dark:bg-gray-700/60 px-2.5 py-1 font-semibold text-gray-700 dark:text-gray-300">
-                                                {{ __($education['period']) }}
-                                            </span>
-                                        @endif
-                                        @if (! empty($education['detail']))
-                                            <span class="inline-flex items-center rounded-full bg-emerald-50 dark:bg-emerald-950/50 px-2.5 py-1 font-semibold text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
-                                                {{ __($education['detail']) }}
-                                            </span>
-                                        @endif
-                                    </div>
-                                </div>
-                            @endforeach
+                            <p class="text-sm text-gray-600 dark:text-gray-300">
+                                {{ __($education['school']) }}
+                                @if (! empty($education['location']))
+                                    <span class="text-gray-400 dark:text-gray-500" aria-hidden="true">·</span>
+                                    {{ __($education['location']) }}
+                                @endif
+                            </p>
+                            <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
+                                @if (! empty($education['period']))
+                                    <span class="inline-flex items-center rounded-full bg-gray-100 dark:bg-gray-700/60 px-2.5 py-1 font-semibold text-gray-700 dark:text-gray-300">
+                                        {{ __($education['period']) }}
+                                    </span>
+                                @endif
+                                @if (! empty($education['detail']))
+                                    <span class="inline-flex items-center rounded-full bg-emerald-50 dark:bg-emerald-950/50 px-2.5 py-1 font-semibold text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
+                                        {{ __($education['detail']) }}
+                                    </span>
+                                @endif
+                            </div>
                         </div>
-                    @endif
-
-                    @if (! empty($certifications))
-                        <div class="space-y-4">
-                            <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                                {{ __('Certifications & Training') }}
-                            </h3>
-
-                            @foreach ($certifications as $certification)
-                                <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm space-y-2">
-                                    <div class="flex items-start gap-3">
-                                        <svg class="mt-0.5 h-5 w-5 shrink-0 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                        </svg>
-                                        <div class="space-y-1">
-                                            <h4 class="text-base font-bold text-gray-900 dark:text-white">
-                                                {{ __($certification['name']) }}
-                                            </h4>
-                                            <p class="text-sm text-gray-600 dark:text-gray-300">
-                                                {{ __($certification['issuer']) }}
-                                            </p>
-                                            <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
-                                                @if (! empty($certification['type']))
-                                                    <span class="inline-flex items-center rounded-full bg-indigo-50 dark:bg-indigo-950/50 px-2.5 py-1 font-semibold text-indigo-700 dark:text-indigo-300">
-                                                        {{ __($certification['type']) }}
-                                                    </span>
-                                                @endif
-                                                @if (! empty($certification['period']))
-                                                    <span class="text-gray-500 dark:text-gray-400">{{ __($certification['period']) }}</span>
-                                                @endif
-                                                @if (! empty($certification['detail']))
-                                                    <span class="text-gray-500 dark:text-gray-400">· {{ __($certification['detail']) }}</span>
-                                                @endif
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
-                    @endif
+                    @endforeach
                 </div>
 
                 @if (! empty($languages))
@@ -347,7 +382,107 @@
                         </div>
                     </div>
                 @endif
-            </section>
-        @endif
+            </div>
+        </section>
+
+        {{-- Certifications & Achievements Preview --}}
+        <section id="certifications" class="scroll-mt-36 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 border-b border-gray-200 dark:border-gray-800 pb-5">
+                <div class="space-y-3">
+                    <p class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.25em] text-violet-600 dark:text-violet-400">
+                        <span class="h-1.5 w-1.5 rounded-full bg-violet-500" aria-hidden="true"></span>
+                        05 / {{ __('Credentials') }}
+                    </p>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
+                        {{ __('Certifications & Achievements') }}
+                    </h2>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                        {{ __('Professional certifications, courses, trainings, and achievements I have earned.') }}
+                    </p>
+                </div>
+
+                <a href="{{ route('certificates.index') }}"
+                   class="inline-flex shrink-0 items-center gap-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2.5 text-sm font-semibold text-gray-700 dark:text-gray-200 hover:border-violet-400 hover:text-violet-600 dark:hover:border-violet-500 dark:hover:text-violet-300 transition">
+                    <span>{{ __('View All Certificates') }}</span>
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                </a>
+            </div>
+
+            @if ($featuredCertificates->isNotEmpty())
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    @foreach ($featuredCertificates as $certificate)
+                        <a href="{{ route('certificates.show', $certificate) }}"
+                           class="group flex gap-4 rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4 shadow-sm hover:shadow-md hover:border-violet-300 dark:hover:border-violet-700 transition">
+                            <img src="{{ $certificate->imageUrl() }}"
+                                 alt="{{ __('Certificate: :title', ['title' => $certificate->title]) }}"
+                                 loading="lazy"
+                                 class="h-24 w-32 shrink-0 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-100 object-cover object-top">
+                            <div class="min-w-0 flex flex-col">
+                                <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-violet-600 dark:text-violet-400">
+                                    {{ __($certificate->typeLabel()) }}
+                                </p>
+                                <h3 class="mt-1 text-sm font-bold text-gray-900 dark:text-white line-clamp-2 group-hover:text-violet-600 dark:group-hover:text-violet-400 transition">
+                                    {{ $certificate->title }}
+                                </h3>
+                                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ $certificate->issuer }}</p>
+                                @if ($certificate->issued_at)
+                                    <p class="text-xs text-gray-400 dark:text-gray-500">{{ $certificate->issued_at->format('M Y') }}</p>
+                                @endif
+                                <span class="mt-auto pt-2 text-xs font-semibold text-violet-600 dark:text-violet-400">{{ __('View Details') }} &rarr;</span>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+            @elseif (! empty($certifications))
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    @foreach ($certifications as $certification)
+                        <div class="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-5 shadow-sm space-y-1.5">
+                            <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-violet-600 dark:text-violet-400">
+                                {{ __($certification['type'] ?? 'Certification') }}
+                            </p>
+                            <h3 class="text-sm font-bold text-gray-900 dark:text-white">{{ __($certification['name']) }}</h3>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">{{ __($certification['issuer']) }}</p>
+                            @if (! empty($certification['period']))
+                                <p class="text-xs text-gray-400 dark:text-gray-500">{{ __($certification['period']) }}</p>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+        </section>
+
+        {{-- Closing CTA --}}
+        <section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-violet-600 via-indigo-600 to-indigo-700 px-6 py-10 sm:px-10 sm:py-12 text-white shadow-lg">
+                <div class="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/10 blur-2xl" aria-hidden="true"></div>
+                <div class="relative space-y-5">
+                    <p class="text-xs font-bold uppercase tracking-[0.25em] text-violet-100">{{ __('Open to Opportunities') }}</p>
+                    <h2 class="max-w-2xl text-2xl sm:text-3xl font-extrabold tracking-tight">
+                        {{ __('Looking for a Laravel or full-stack developer to join your team?') }}
+                    </h2>
+                    <p class="max-w-2xl text-sm sm:text-base text-violet-100">
+                        {{ __('I am available for full-time and freelance opportunities. Download my CV or reach out to discuss how I can help build your next application.') }}
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-3 pt-1">
+                        <a href="{{ route('contact') }}"
+                           class="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-violet-700 shadow-sm hover:bg-violet-50 transition">
+                            <x-heroicon-o-paper-airplane class="h-4 w-4" aria-hidden="true" />
+                            <span>{{ __('Contact Me') }}</span>
+                        </a>
+                        @if ($hasValidCvUrl)
+                            <a href="{{ $cvUrl }}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-3 text-sm font-semibold text-white hover:bg-white/20 transition">
+                                <x-heroicon-o-arrow-down-tray class="h-4 w-4" aria-hidden="true" />
+                                <span>{{ __('Download CV') }}</span>
+                            </a>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        </section>
     </div>
 </x-public-layout>

@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\Category;
+use App\Models\LearningPath;
+use App\Models\Lesson;
 use App\Models\Post;
 use App\Models\Project;
 use App\Models\Tag;
@@ -312,4 +314,115 @@ test('W: search page navigation link exists in public layout', function () {
 
     $response->assertOk()
         ->assertSee(route('search'));
+});
+
+test('X: search matches learning paths and lessons', function () {
+    $learningPath = LearningPath::factory()->create([
+        'title' => 'Laravel Queue Mastery',
+        'description' => 'Deep dive into background jobs.',
+        'status' => 'published',
+        'published_at' => now()->subDay(),
+    ]);
+
+    Lesson::factory()->create([
+        'learning_path_id' => $learningPath->id,
+        'title' => 'Dispatching Laravel Queue Jobs',
+        'status' => 'published',
+        'published_at' => now()->subDay(),
+    ]);
+
+    LearningPath::factory()->create([
+        'title' => 'CSS Layout Basics',
+        'status' => 'published',
+        'published_at' => now()->subDay(),
+    ]);
+
+    $response = $this->get(route('search', ['q' => 'Laravel Queue']));
+
+    $response->assertOk()
+        ->assertSee('Laravel Queue Mastery')
+        ->assertSee('Dispatching Laravel Queue Jobs')
+        ->assertDontSee('CSS Layout Basics');
+
+    expect($response->viewData('learningPaths')->total())->toBe(1)
+        ->and($response->viewData('lessons')->total())->toBe(1);
+});
+
+test('Y: search excludes draft learning paths and lessons from draft paths', function () {
+    $draftPath = LearningPath::factory()->create([
+        'title' => 'Draft Docker Roadmap',
+        'status' => 'draft',
+        'published_at' => null,
+    ]);
+
+    Lesson::factory()->create([
+        'learning_path_id' => $draftPath->id,
+        'title' => 'Draft Docker Lesson',
+        'status' => 'published',
+        'published_at' => now()->subDay(),
+    ]);
+
+    $publishedPath = LearningPath::factory()->create([
+        'title' => 'Published Docker Roadmap',
+        'status' => 'published',
+        'published_at' => now()->subDay(),
+    ]);
+
+    Lesson::factory()->create([
+        'learning_path_id' => $publishedPath->id,
+        'title' => 'Published Docker Lesson',
+        'status' => 'published',
+        'published_at' => now()->subDay(),
+    ]);
+
+    Lesson::factory()->create([
+        'learning_path_id' => $publishedPath->id,
+        'title' => 'Draft Docker Curriculum',
+        'status' => 'draft',
+        'published_at' => null,
+    ]);
+
+    $response = $this->get(route('search', ['q' => 'Docker']));
+
+    $response->assertOk()
+        ->assertSee('Published Docker Roadmap')
+        ->assertSee('Published Docker Lesson')
+        ->assertDontSee('Draft Docker Roadmap')
+        ->assertDontSee('Draft Docker Lesson')
+        ->assertDontSee('Draft Docker Curriculum');
+
+    expect($response->viewData('learningPaths')->total())->toBe(1)
+        ->and($response->viewData('lessons')->total())->toBe(1);
+});
+
+test('Z: search matches lessons by tag name', function () {
+    $learningPath = LearningPath::factory()->create([
+        'status' => 'published',
+        'published_at' => now()->subDay(),
+    ]);
+
+    $tag = Tag::factory()->create(['name' => 'Refactoring', 'slug' => 'refactoring']);
+
+    $taggedLesson = Lesson::factory()->create([
+        'learning_path_id' => $learningPath->id,
+        'title' => 'Clean Code Practice',
+        'status' => 'published',
+        'published_at' => now()->subDay(),
+    ]);
+    $taggedLesson->tags()->attach($tag);
+
+    Lesson::factory()->create([
+        'learning_path_id' => $learningPath->id,
+        'title' => 'Unrelated Lesson',
+        'status' => 'published',
+        'published_at' => now()->subDay(),
+    ]);
+
+    $response = $this->get(route('search', ['q' => 'Refactoring']));
+
+    $response->assertOk()
+        ->assertSee('Clean Code Practice')
+        ->assertDontSee('Unrelated Lesson');
+
+    expect($response->viewData('lessons')->total())->toBe(1);
 });

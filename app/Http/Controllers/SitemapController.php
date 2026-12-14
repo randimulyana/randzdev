@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Certificate;
 use App\Models\LearningPath;
 use App\Models\Lesson;
 use App\Models\Post;
@@ -22,6 +23,7 @@ class SitemapController extends Controller
             ['route' => 'home', 'priority' => '1.0', 'changefreq' => 'daily'],
             ['route' => 'about', 'priority' => '0.8', 'changefreq' => 'monthly'],
             ['route' => 'projects.index', 'priority' => '0.9', 'changefreq' => 'weekly'],
+            ['route' => 'certificates.index', 'priority' => '0.8', 'changefreq' => 'monthly'],
             ['route' => 'blog.index', 'priority' => '0.9', 'changefreq' => 'daily'],
             ['route' => 'learn.index', 'priority' => '0.9', 'changefreq' => 'weekly'],
             ['route' => 'contact', 'priority' => '0.7', 'changefreq' => 'monthly'],
@@ -63,6 +65,21 @@ class SitemapController extends Controller
                 'lastmod' => ($post->updated_at ?? $post->published_at)?->toAtomString(),
                 'changefreq' => 'weekly',
                 'priority' => '0.8',
+            ];
+        }
+
+        // Published Certificates
+        $certificates = Certificate::query()
+            ->published()
+            ->latest('updated_at')
+            ->get();
+
+        foreach ($certificates as $certificate) {
+            $urls[] = [
+                'loc' => route('certificates.show', $certificate),
+                'lastmod' => ($certificate->updated_at ?? $certificate->published_at)?->toAtomString(),
+                'changefreq' => 'monthly',
+                'priority' => '0.7',
             ];
         }
 

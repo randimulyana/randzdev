@@ -25,6 +25,27 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Job Search Positioning
+    |--------------------------------------------------------------------------
+    |
+    | Roles and quick highlights shown on the About page for recruiters.
+    |
+    */
+    'target_roles' => [
+        'Laravel / Backend Developer',
+        'Full-Stack Web Developer',
+        'Web Developer',
+    ],
+
+    'highlights' => [
+        ['label' => 'Applications delivered', 'value' => '7–10'],
+        ['label' => 'Clients served', 'value' => '10+'],
+        ['label' => 'Building since', 'value' => '2022'],
+        ['label' => 'Bachelor GPA', 'value' => '3.56'],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Social & Contact Links
     |--------------------------------------------------------------------------
     |
@@ -63,6 +84,18 @@ return [
             ],
         ],
         [
+            'role' => 'Internship Participant',
+            'company' => 'Dinas Pemuda dan Olahraga Provinsi Sumatera Barat',
+            'location' => 'Padang, West Sumatra',
+            'period' => 'Jun 2024 — Aug 2024',
+            'icon' => 'users',
+            'highlights' => [
+                'Supported the production and delivery of MSME empowerment programmes.',
+                'Handled data processing, design work, reporting, and field surveys.',
+                'Developed an information website to support the office programmes and activities.',
+            ],
+        ],
+        [
             'role' => 'Web Developer Intern',
             'company' => 'CV Mediatama Web',
             'location' => 'Padang, West Sumatra',
@@ -74,18 +107,6 @@ return [
                 'Prepared and configured website hosting so the site could be accessed publicly.',
                 'Learned PHP frameworks, including CodeIgniter and Laravel, under mentor supervision.',
                 'Studied real-world web development workflows and applied technology in client projects.',
-            ],
-        ],
-        [
-            'role' => 'Internship Participant',
-            'company' => 'Dinas Pemuda dan Olahraga Provinsi Sumatera Barat',
-            'location' => 'Padang, West Sumatra',
-            'period' => 'Jun 2024 — Aug 2024',
-            'icon' => 'users',
-            'highlights' => [
-                'Supported the production and delivery of MSME empowerment programmes.',
-                'Handled data processing, design work, reporting, and field surveys.',
-                'Developed an information website to support the office programmes and activities.',
             ],
         ],
     ],

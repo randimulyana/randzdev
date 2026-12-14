@@ -2,6 +2,8 @@
 
 use App\Models\LearningPath;
 use App\Models\Lesson;
+use App\Models\Module;
+use App\Models\Tag;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 
@@ -605,4 +607,74 @@ test('author can publish, unpublish, and move lessons in own learning path but n
     $this->actingAs($this->author)->patch(route('admin.learning-paths.lessons.publish', [$otherPath, $otherLesson]))->assertForbidden();
     $this->actingAs($this->author)->patch(route('admin.learning-paths.lessons.unpublish', [$otherPath, $otherLesson]))->assertForbidden();
     $this->actingAs($this->author)->patch(route('admin.learning-paths.lessons.move-up', [$otherPath, $otherLesson]))->assertForbidden();
+});
+
+test('lesson can be assigned to a module and tagged during creation', function () {
+    $learningPath = LearningPath::factory()->create(['created_by' => $this->author->id]);
+    $module = Module::factory()->create(['learning_path_id' => $learningPath->id]);
+    $tag = Tag::factory()->create(['name' => 'Eloquent', 'slug' => 'eloquent-tag']);
+
+    $this->actingAs($this->author)->post(route('admin.learning-paths.lessons.store', $learningPath), [
+        'title' => 'Grouped Lesson',
+        'slug' => 'grouped-lesson',
+        'content' => 'Lesson body.',
+        'module_id' => $module->id,
+        'tags' => [$tag->id],
+        'order' => 1,
+        'status' => 'published',
+    ])->assertRedirect(route('admin.learning-paths.edit', $learningPath));
+
+    $lesson = Lesson::where('slug', 'grouped-lesson')->firstOrFail();
+
+    expect($lesson->module_id)->toBe($module->id)
+        ->and($lesson->tags->pluck('id')->all())->toBe([$tag->id]);
+});
+
+test('lesson module must belong to the same learning path', function () {
+    $learningPath = LearningPath::factory()->create();
+    $otherPath = LearningPath::factory()->create();
+    $foreignModule = Module::factory()->create(['learning_path_id' => $otherPath->id]);
+
+    $this->actingAs($this->admin)->post(route('admin.learning-paths.lessons.store', $learningPath), [
+        'title' => 'Foreign Module Lesson',
+        'slug' => 'foreign-module-lesson',
+        'content' => 'Lesson body.',
+        'module_id' => $foreignModule->id,
+        'order' => 1,
+        'status' => 'draft',
+    ])->assertSessionHasErrors('module_id');
+
+    $this->assertDatabaseMissing('lessons', ['slug' => 'foreign-module-lesson']);
+});
+
+test('updating a lesson moves it to another module and syncs tags', function () {
+    $learningPath = LearningPath::factory()->create();
+    $firstModule = Module::factory()->create(['learning_path_id' => $learningPath->id, 'order' => 1]);
+    $secondModule = Module::factory()->create(['learning_path_id' => $learningPath->id, 'order' => 2]);
+
+    $lesson = Lesson::factory()->create([
+        'learning_path_id' => $learningPath->id,
+        'module_id' => $firstModule->id,
+        'status' => 'published',
+        'published_at' => now()->subDay(),
+    ]);
+
+    $oldTag = Tag::factory()->create(['slug' => 'old-tag']);
+    $newTag = Tag::factory()->create(['slug' => 'new-tag']);
+    $lesson->tags()->attach($oldTag);
+
+    $this->actingAs($this->admin)->put(route('admin.learning-paths.lessons.update', [$learningPath, $lesson]), [
+        'title' => $lesson->title,
+        'slug' => $lesson->slug,
+        'content' => $lesson->content,
+        'module_id' => $secondModule->id,
+        'tags' => [$newTag->id],
+        'order' => $lesson->order,
+        'status' => 'published',
+    ])->assertRedirect(route('admin.learning-paths.edit', $learningPath));
+
+    $lesson->refresh();
+
+    expect($lesson->module_id)->toBe($secondModule->id)
+        ->and($lesson->tags->pluck('id')->all())->toBe([$newTag->id]);
 });

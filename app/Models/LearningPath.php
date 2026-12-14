@@ -64,6 +64,16 @@ class LearningPath extends Model
     }
 
     /**
+     * Get the modules that group lessons inside the learning path, ordered ascending.
+     *
+     * @return HasMany<Module, $this>
+     */
+    public function modules(): HasMany
+    {
+        return $this->hasMany(Module::class)->orderBy('order', 'asc')->orderBy('id', 'asc');
+    }
+
+    /**
      * Get the user that created the learning path.
      *
      * @return BelongsTo<User, $this>

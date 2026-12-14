@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Lesson extends Model
@@ -21,6 +22,7 @@ class Lesson extends Model
      */
     protected $fillable = [
         'learning_path_id',
+        'module_id',
         'created_by',
         'updated_by',
         'title',
@@ -61,6 +63,26 @@ class Lesson extends Model
     public function learningPath(): BelongsTo
     {
         return $this->belongsTo(LearningPath::class);
+    }
+
+    /**
+     * Get the module that groups the lesson, when one is assigned.
+     *
+     * @return BelongsTo<Module, $this>
+     */
+    public function module(): BelongsTo
+    {
+        return $this->belongsTo(Module::class);
+    }
+
+    /**
+     * Get the tags assigned to the lesson.
+     *
+     * @return BelongsToMany<Tag, $this>
+     */
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class);
     }
 
     /**

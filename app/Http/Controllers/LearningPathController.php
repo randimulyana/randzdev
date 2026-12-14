@@ -75,9 +75,14 @@ class LearningPathController extends Controller
     {
         Gate::authorize('update', $learningPath);
 
-        $learningPath->load('lessons');
+        $learningPath->load([
+            'lessons.module',
+            'modules' => fn ($query) => $query->withCount('lessons'),
+        ]);
 
-        return view('admin.learning-paths.edit', compact('learningPath'));
+        $modules = $learningPath->modules;
+
+        return view('admin.learning-paths.edit', compact('learningPath', 'modules'));
     }
 
     /**

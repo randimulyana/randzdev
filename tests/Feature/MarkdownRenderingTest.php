@@ -171,7 +171,48 @@ MD;
 
     $response->assertOk()
         ->assertSee('markdown-content')
-        ->assertSee('<h2>Lesson Overview</h2>', false)
+        ->assertSee('<h2 id="lesson-overview">Lesson Overview</h2>', false)
         ->assertSee('<pre><code class="language-javascript">', false)
+        ->assertSee('Table of Contents')
+        ->assertSee('href="#lesson-overview"', false)
         ->assertSee('Hello Learn');
+});
+
+test('markdown renderer adds stable heading anchors and a nested table of contents', function () {
+    $markdown = <<<'MD'
+# Title
+
+## First Section
+
+Text with an *emphasis*.
+
+### Nested Section
+
+More text.
+
+## First Section
+MD;
+
+    $document = Markdown::renderWithToc($markdown);
+
+    expect($document['html'])->toContain('<h2 id="first-section">First Section</h2>')
+        ->and($document['html'])->toContain('<h3 id="nested-section">Nested Section</h3>')
+        ->and($document['html'])->toContain('<h2 id="first-section-1">First Section</h2>')
+        ->and($document['toc'])->toBe([
+            ['level' => 2, 'id' => 'first-section', 'text' => 'First Section'],
+            ['level' => 3, 'id' => 'nested-section', 'text' => 'Nested Section'],
+            ['level' => 2, 'id' => 'first-section-1', 'text' => 'First Section'],
+        ]);
+});
+
+test('markdown renderer returns an empty document for blank content', function () {
+    expect(Markdown::renderWithToc(null))->toBe(['html' => '', 'toc' => []])
+        ->and(Markdown::renderWithToc('   '))->toBe(['html' => '', 'toc' => []]);
+});
+
+test('markdown renderer estimates reading time from word count', function () {
+    expect(Markdown::readingMinutes(null))->toBe(0)
+        ->and(Markdown::readingMinutes(''))->toBe(0)
+        ->and(Markdown::readingMinutes('Short lesson.'))->toBe(1)
+        ->and(Markdown::readingMinutes(str_repeat('word ', 400)))->toBe(2);
 });

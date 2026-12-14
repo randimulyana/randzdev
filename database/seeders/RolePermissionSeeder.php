@@ -25,10 +25,20 @@ class RolePermissionSeeder extends Seeder
         'projects.update',
         'projects.delete',
 
+        'certificates.view',
+        'certificates.create',
+        'certificates.update',
+        'certificates.delete',
+
         'learning_paths.view',
         'learning_paths.create',
         'learning_paths.update',
         'learning_paths.delete',
+
+        'modules.view',
+        'modules.create',
+        'modules.update',
+        'modules.delete',
 
         'lessons.view',
         'lessons.create',
@@ -84,10 +94,20 @@ class RolePermissionSeeder extends Seeder
         'projects.update',
         'projects.delete',
 
+        'certificates.view',
+        'certificates.create',
+        'certificates.update',
+        'certificates.delete',
+
         'learning_paths.view',
         'learning_paths.create',
         'learning_paths.update',
         'learning_paths.delete',
+
+        'modules.view',
+        'modules.create',
+        'modules.update',
+        'modules.delete',
 
         'lessons.view',
         'lessons.create',
@@ -119,6 +139,7 @@ class RolePermissionSeeder extends Seeder
         'posts.view',
         'projects.view',
         'learning_paths.view',
+        'modules.view',
         'lessons.view',
     ];
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Certificate;
 use App\Models\User;
 
 test('guest can access public about route', function () {
@@ -86,7 +87,8 @@ test('experience, education, and certifications sections render from config', fu
 
     $response->assertOk()
         ->assertSee('Experience')
-        ->assertSee('Education &amp; Certifications', false);
+        ->assertSee('Education &amp; Languages', false)
+        ->assertSee('Certifications &amp; Achievements', false);
 
     foreach (config('portfolio.experience') as $job) {
         $response->assertSee($job['role'])
@@ -131,4 +133,93 @@ test('navbar displays about as active link on about page', function () {
 
     $response->assertOk()
         ->assertSee('after:bg-gradient-to-r', false);
+});
+
+test('about page exposes anchor ids used by the in-page subnav and navbar dropdown', function () {
+    $response = $this->get(route('about'));
+
+    $response->assertOk()
+        ->assertSee('sticky top-16', false)
+        ->assertSee('aria-label="About Sections"', false);
+
+    foreach (['about-me', 'experience', 'journey', 'skills', 'education', 'certifications'] as $anchor) {
+        $response->assertSee('id="'.$anchor.'"', false)
+            ->assertSee('href="#'.$anchor.'"', false);
+    }
+});
+
+test('navbar about dropdown links to about sections, certificates, and contact', function () {
+    $response = $this->get(route('about'));
+
+    $response->assertOk()
+        ->assertSee('id="about-dropdown"', false)
+        ->assertSee(route('about').'#about-me', false)
+        ->assertSee(route('about').'#experience', false)
+        ->assertSee(route('about').'#skills', false)
+        ->assertSee(route('about').'#education', false)
+        ->assertSee(route('certificates.index'), false)
+        ->assertSee(route('contact'), false);
+});
+
+test('resume cta renders when a valid cv url is configured', function () {
+    config(['portfolio.profile.cv_url' => 'https://example.com/randi-mulyana-cv.pdf']);
+
+    $response = $this->get(route('about'));
+
+    $response->assertOk()
+        ->assertSee('https://example.com/randi-mulyana-cv.pdf', false)
+        ->assertSee('Download CV')
+        ->assertSee('Resume / CV');
+});
+
+test('resume cta is hidden when no valid cv url is configured', function () {
+    config(['portfolio.profile.cv_url' => 'not a valid url']);
+
+    $response = $this->get(route('about'));
+
+    $response->assertOk()
+        ->assertDontSee('Resume / CV')
+        ->assertDontSee('Download CV');
+});
+
+test('about page shows target roles and highlights for recruiters', function () {
+    $response = $this->get(route('about'));
+
+    $response->assertOk();
+
+    foreach (config('portfolio.target_roles') as $role) {
+        $response->assertSee($role);
+    }
+
+    foreach (config('portfolio.highlights') as $highlight) {
+        $response->assertSee($highlight['value']);
+        $response->assertSee($highlight['label']);
+    }
+
+    $response->assertSee('Open to Work');
+});
+
+test('about page previews published certificates from the database', function () {
+    $featured = Certificate::factory()->featured()->create([
+        'title' => 'Featured CodePolitan Certificate',
+        'slug' => 'featured-codepolitan-certificate',
+    ]);
+    $regular = Certificate::factory()->create([
+        'title' => 'Regular Certificate',
+        'slug' => 'regular-certificate',
+    ]);
+    Certificate::factory()->featured()->draft()->create([
+        'title' => 'Draft Featured Certificate',
+        'slug' => 'draft-featured-certificate',
+    ]);
+
+    $response = $this->get(route('about'));
+
+    $response->assertOk()
+        ->assertSee($featured->title)
+        ->assertSee(route('certificates.show', $featured), false)
+        ->assertSee(route('certificates.index'), false)
+        ->assertSee('View All Certificates')
+        ->assertSee($regular->title)
+        ->assertDontSee('Draft Featured Certificate');
 });

@@ -2,6 +2,8 @@
 
 use App\Models\LearningPath;
 use App\Models\Lesson;
+use App\Models\Module;
+use App\Models\Tag;
 use App\Models\User;
 
 test('guest can access public learn listing', function () {
@@ -497,4 +499,332 @@ test('public layout renders learn navigation link with active state', function (
     $responseCatalog->assertOk()
         ->assertSee(route('learn.index'))
         ->assertSee('after:bg-gradient-to-r');
+});
+
+test('lesson page renders a table of contents that links to anchored headings', function () {
+    $learningPath = LearningPath::factory()->create([
+        'status' => 'published',
+        'published_at' => now()->subDay(),
+    ]);
+
+    $lesson = Lesson::factory()->create([
+        'learning_path_id' => $learningPath->id,
+        'title' => 'Routing Fundamentals',
+        'content' => "## Route Basics\n\nStart here.\n\n### Route Parameters\n\nThen parameters.",
+        'status' => 'published',
+        'published_at' => now()->subDay(),
+    ]);
+
+    $response = $this->get(route('learn.lesson', [$learningPath, $lesson]));
+
+    $response->assertOk()
+        ->assertSee('Table of Contents')
+        ->assertSee('<h2 id="route-basics">Route Basics</h2>', false)
+        ->assertSee('<h3 id="route-parameters">Route Parameters</h3>', false)
+        ->assertSee('href="#route-basics"', false)
+        ->assertSee('href="#route-parameters"', false);
+});
+
+test('lesson page sidebar lists every published lesson and marks the current one', function () {
+    $learningPath = LearningPath::factory()->create([
+        'status' => 'published',
+        'published_at' => now()->subDay(),
+    ]);
+
+    $firstLesson = Lesson::factory()->create([
+        'learning_path_id' => $learningPath->id,
+        'title' => 'Sidebar First Lesson',
+        'order' => 1,
+        'status' => 'published',
+        'published_at' => now()->subDay(),
+    ]);
+
+    $currentLesson = Lesson::factory()->create([
+        'learning_path_id' => $learningPath->id,
+        'title' => 'Sidebar Current Lesson',
+        'order' => 2,
+        'status' => 'published',
+        'published_at' => now()->subDay(),
+    ]);
+
+    Lesson::factory()->create([
+        'learning_path_id' => $learningPath->id,
+        'title' => 'Sidebar Draft Lesson',
+        'order' => 3,
+        'status' => 'draft',
+        'published_at' => null,
+    ]);
+
+    $response = $this->get(route('learn.lesson', [$learningPath, $currentLesson]));
+
+    $response->assertOk()
+        ->assertSee('In this path')
+        ->assertSee('Sidebar First Lesson')
+        ->assertSee('Sidebar Current Lesson')
+        ->assertDontSee('Sidebar Draft Lesson')
+        ->assertSee('aria-current="page"', false);
+
+    expect(substr_count($response->getContent(), 'aria-current="page"'))->toBe(1);
+});
+
+test('lesson page surfaces reading time, share actions, and author card', function () {
+    $learningPath = LearningPath::factory()->create([
+        'status' => 'published',
+        'published_at' => now()->subDay(),
+    ]);
+
+    $lesson = Lesson::factory()->create([
+        'learning_path_id' => $learningPath->id,
+        'title' => 'Shareable Lesson',
+        'content' => str_repeat('word ', 420),
+        'status' => 'published',
+        'published_at' => now()->subDay(),
+    ]);
+
+    $lessonUrl = route('learn.lesson', [$learningPath, $lesson]);
+
+    $response = $this->get($lessonUrl);
+
+    $response->assertOk()
+        ->assertSee('3 min read')
+        ->assertSee('Copy link')
+        ->assertSee('Print')
+        ->assertSee('facebook.com/sharer/sharer.php?u='.urlencode($lessonUrl), false)
+        ->assertSee('wa.me/?text=', false)
+        ->assertSee('t.me/share/url?url=', false);
+});
+
+test('lesson page emits LearningResource structured data', function () {
+    $learningPath = LearningPath::factory()->create([
+        'title' => 'Structured Data Path',
+        'status' => 'published',
+        'published_at' => now()->subDay(),
+    ]);
+
+    $lesson = Lesson::factory()->create([
+        'learning_path_id' => $learningPath->id,
+        'title' => 'Structured Data Lesson',
+        'status' => 'published',
+        'published_at' => now()->subDay(),
+    ]);
+
+    $response = $this->get(route('learn.lesson', [$learningPath, $lesson]));
+
+    $response->assertOk()
+        ->assertSee('"@type":"LearningResource"', false)
+        ->assertSee('"@type":"Course"', false);
+
+    preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $response->getContent(), $matches);
+
+    expect($matches)->not->toBeEmpty();
+
+    $data = json_decode(trim($matches[1]), true, 512, JSON_THROW_ON_ERROR);
+
+    expect($data['@context'])->toBe('https://schema.org')
+        ->and($data['@type'])->toBe('LearningResource')
+        ->and($data['name'])->toBe('Structured Data Lesson')
+        ->and($data['isPartOf']['name'])->toBe('Structured Data Path')
+        ->and($data['position'])->toBe(1);
+});
+
+test('learning path page shows aggregate stats and Course structured data', function () {
+    $learningPath = LearningPath::factory()->create([
+        'title' => 'Aggregate Stats Path',
+        'difficulty' => 'intermediate',
+        'estimated_duration' => '4 hours',
+        'status' => 'published',
+        'published_at' => now()->subDay(),
+    ]);
+
+    foreach (range(1, 2) as $position) {
+        Lesson::factory()->create([
+            'learning_path_id' => $learningPath->id,
+            'title' => 'Aggregate Lesson '.$position,
+            'order' => $position,
+            'content' => str_repeat('word ', 200),
+            'status' => 'published',
+            'published_at' => now()->subDay(),
+        ]);
+    }
+
+    $response = $this->get(route('learn.show', $learningPath));
+
+    $response->assertOk()
+        ->assertSee('Reading time')
+        ->assertSee('Level')
+        ->assertSee('4 hours')
+        ->assertSee('"@type":"Course"', false)
+        ->assertSee('"hasPart"', false);
+
+    preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $response->getContent(), $matches);
+
+    $data = json_decode(trim($matches[1]), true, 512, JSON_THROW_ON_ERROR);
+
+    expect($data['@context'])->toBe('https://schema.org')
+        ->and($data['@type'])->toBe('Course')
+        ->and($data['educationalLevel'])->toBe('intermediate')
+        ->and($data['hasPart'])->toHaveCount(2)
+        ->and($data['hasPart'][0]['name'])->toBe('Aggregate Lesson 1');
+});
+
+test('learning path page groups published lessons under published modules', function () {
+    $learningPath = LearningPath::factory()->create([
+        'status' => 'published',
+        'published_at' => now()->subDay(),
+    ]);
+
+    $module = Module::factory()->create([
+        'learning_path_id' => $learningPath->id,
+        'title' => 'Grouped Module Title',
+        'description' => 'Module level description.',
+        'type' => 'ebook',
+        'order' => 1,
+        'status' => 'published',
+        'published_at' => now()->subDay(),
+    ]);
+
+    $firstLesson = Lesson::factory()->create([
+        'learning_path_id' => $learningPath->id,
+        'module_id' => $module->id,
+        'title' => 'Module Lesson One',
+        'order' => 1,
+        'status' => 'published',
+        'published_at' => now()->subDay(),
+    ]);
+
+    $secondLesson = Lesson::factory()->create([
+        'learning_path_id' => $learningPath->id,
+        'module_id' => $module->id,
+        'title' => 'Module Lesson Two',
+        'order' => 2,
+        'status' => 'published',
+        'published_at' => now()->subDay(),
+    ]);
+
+    $ungroupedLesson = Lesson::factory()->create([
+        'learning_path_id' => $learningPath->id,
+        'module_id' => null,
+        'title' => 'Standalone Lesson',
+        'order' => 3,
+        'status' => 'published',
+        'published_at' => now()->subDay(),
+    ]);
+
+    $draftModule = Module::factory()->draft()->create([
+        'learning_path_id' => $learningPath->id,
+        'title' => 'Draft Module Hidden',
+    ]);
+
+    Lesson::factory()->create([
+        'learning_path_id' => $learningPath->id,
+        'module_id' => $draftModule->id,
+        'title' => 'Lesson In Draft Module',
+        'order' => 4,
+        'status' => 'published',
+        'published_at' => now()->subDay(),
+    ]);
+
+    $response = $this->get(route('learn.show', $learningPath));
+
+    $response->assertOk()
+        ->assertSee('Grouped Module Title')
+        ->assertSee('Module level description.')
+        ->assertSee('Ebook')
+        ->assertSeeInOrder(['Module Lesson One', 'Module Lesson Two'])
+        ->assertSee('Additional Lessons')
+        ->assertSee('Standalone Lesson')
+        ->assertSee('Lesson In Draft Module')
+        ->assertDontSee('Draft Module Hidden')
+        ->assertSee(route('learn.lesson', [$learningPath, $firstLesson]))
+        ->assertSee(route('learn.lesson', [$learningPath, $secondLesson]))
+        ->assertSee(route('learn.lesson', [$learningPath, $ungroupedLesson]))
+        ->assertSee('id="module-'.$module->slug.'"', false);
+});
+
+test('learning path page renders a flat curriculum when no modules exist', function () {
+    $learningPath = LearningPath::factory()->create([
+        'status' => 'published',
+        'published_at' => now()->subDay(),
+    ]);
+
+    Lesson::factory()->create([
+        'learning_path_id' => $learningPath->id,
+        'title' => 'Flat Lesson One',
+        'order' => 1,
+        'status' => 'published',
+        'published_at' => now()->subDay(),
+    ]);
+
+    $response = $this->get(route('learn.show', $learningPath));
+
+    $response->assertOk()
+        ->assertSee('Flat Lesson One')
+        ->assertDontSee('Additional Lessons')
+        ->assertDontSee('Tutorial Set');
+});
+
+test('lesson sidebar groups lessons by module and keeps ungrouped lessons visible', function () {
+    $learningPath = LearningPath::factory()->create([
+        'status' => 'published',
+        'published_at' => now()->subDay(),
+    ]);
+
+    $module = Module::factory()->create([
+        'learning_path_id' => $learningPath->id,
+        'title' => 'Sidebar Module Group',
+        'type' => 'workshop',
+        'order' => 1,
+        'status' => 'published',
+        'published_at' => now()->subDay(),
+    ]);
+
+    $groupedLesson = Lesson::factory()->create([
+        'learning_path_id' => $learningPath->id,
+        'module_id' => $module->id,
+        'title' => 'Grouped Sidebar Lesson',
+        'order' => 1,
+        'status' => 'published',
+        'published_at' => now()->subDay(),
+    ]);
+
+    $ungroupedLesson = Lesson::factory()->create([
+        'learning_path_id' => $learningPath->id,
+        'module_id' => null,
+        'title' => 'Ungrouped Sidebar Lesson',
+        'order' => 2,
+        'status' => 'published',
+        'published_at' => now()->subDay(),
+    ]);
+
+    $response = $this->get(route('learn.lesson', [$learningPath, $groupedLesson]));
+
+    $response->assertOk()
+        ->assertSee('Sidebar Module Group')
+        ->assertSee('Workshop')
+        ->assertSee('Additional Lessons')
+        ->assertSeeInOrder(['Grouped Sidebar Lesson', 'Ungrouped Sidebar Lesson']);
+});
+
+test('lesson page lists its tags and links them to search', function () {
+    $learningPath = LearningPath::factory()->create([
+        'status' => 'published',
+        'published_at' => now()->subDay(),
+    ]);
+
+    $lesson = Lesson::factory()->create([
+        'learning_path_id' => $learningPath->id,
+        'title' => 'Tagged Lesson',
+        'status' => 'published',
+        'published_at' => now()->subDay(),
+    ]);
+
+    $tag = Tag::factory()->create(['name' => 'Eloquent', 'slug' => 'eloquent-tag']);
+    $lesson->tags()->attach($tag);
+
+    $response = $this->get(route('learn.lesson', [$learningPath, $lesson]));
+
+    $response->assertOk()
+        ->assertSee('#Eloquent')
+        ->assertSee(route('search', ['q' => 'Eloquent']), false)
+        ->assertSee('"keywords":"Eloquent"', false);
 });

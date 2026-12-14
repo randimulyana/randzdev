@@ -49,6 +49,13 @@ class StoreLessonRequest extends FormRequest
             ],
             'excerpt' => ['nullable', 'string'],
             'content' => ['required', 'string'],
+            'module_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('modules', 'id')->where('learning_path_id', $learningPathId),
+            ],
+            'tags' => ['nullable', 'array'],
+            'tags.*' => ['integer', Rule::exists('tags', 'id')],
             'order' => ['required', 'integer', 'min:1'],
             'status' => ['required', 'string', Rule::in(['draft', 'published', 'archived'])],
             'published_at' => ['nullable', 'date'],

@@ -19,12 +19,12 @@ test('hero renders split minimalist layout with single h1, anchor CTA, and targe
         ->assertSee('hero-visual', false)
         ->assertSee('hero-illustration', false)
         ->assertSee('Hi, I&#039;m', false)
-        ->assertSee(e(config('portfolio.profile.role')).'.', false)
+        ->assertSee(e(config('portfolio.profile.tagline')), false)
         ->assertSee("Let's Talk")
         ->assertSee('href="'.route('contact').'"', false)
         ->assertSee('images/profile/randi-mulyana.webp', false)
-        ->assertSee('images/tech/laravel.svg', false)
-        ->assertSee('images/tech/nodejs.svg', false);
+        ->assertSee('hero-tech-tile-laravel', false)
+        ->assertSee('hero-tech-tile-node', false);
 });
 
 test('hero open to work badge is controlled by config flag', function () {
@@ -104,7 +104,6 @@ test('locale endpoint switches to Indonesian, persists in session, and translate
         ->assertSee('data-set-locale="id"', false)
         ->assertSee('Tersedia untuk bekerja')
         ->assertSee('Halo, saya')
-        ->assertSee('Web Developer — Laravel &amp; Tailwind.', false)
         ->assertSee('Mari Bicara')
         ->assertSee('Unduh CV')
         ->assertSee('Beranda')

@@ -6,6 +6,7 @@ use App\Http\Requests\StoreLessonRequest;
 use App\Http\Requests\UpdateLessonRequest;
 use App\Models\LearningPath;
 use App\Models\Lesson;
+use App\Models\Tag;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -26,6 +27,7 @@ class LessonController extends Controller
         }
 
         $lessons = $learningPath->lessons()
+            ->with('module')
             ->orderBy('order', 'asc')
             ->orderBy('id', 'asc')
             ->get();
@@ -41,8 +43,10 @@ class LessonController extends Controller
         Gate::authorize('create', [Lesson::class, $learningPath]);
 
         $defaultOrder = (int) ($learningPath->lessons()->max('order') ?? 0) + 1;
+        $modules = $learningPath->modules()->orderBy('order', 'asc')->orderBy('id', 'asc')->get();
+        $tags = Tag::orderBy('name', 'asc')->get();
 
-        return view('admin.lessons.create', compact('learningPath', 'defaultOrder'));
+        return view('admin.lessons.create', compact('learningPath', 'defaultOrder', 'modules', 'tags'));
     }
 
     /**
@@ -51,6 +55,9 @@ class LessonController extends Controller
     public function store(StoreLessonRequest $request, LearningPath $learningPath): RedirectResponse
     {
         $data = $request->validated();
+        $tags = $data['tags'] ?? [];
+        unset($data['tags']);
+
         $data['learning_path_id'] = $learningPath->id;
         $data['created_by'] = $request->user()->id;
 
@@ -66,7 +73,8 @@ class LessonController extends Controller
             $data['published_at'] = null;
         }
 
-        Lesson::create($data);
+        $lesson = Lesson::create($data);
+        $lesson->tags()->sync($tags);
 
         return redirect()
             ->route('admin.learning-paths.edit', $learningPath)
@@ -80,7 +88,11 @@ class LessonController extends Controller
     {
         Gate::authorize('update', $lesson);
 
-        return view('admin.lessons.edit', compact('learningPath', 'lesson'));
+        $modules = $learningPath->modules()->orderBy('order', 'asc')->orderBy('id', 'asc')->get();
+        $tags = Tag::orderBy('name', 'asc')->get();
+        $selectedTags = $lesson->tags()->pluck('tags.id')->all();
+
+        return view('admin.lessons.edit', compact('learningPath', 'lesson', 'modules', 'tags', 'selectedTags'));
     }
 
     /**
@@ -89,6 +101,10 @@ class LessonController extends Controller
     public function update(UpdateLessonRequest $request, LearningPath $learningPath, Lesson $lesson): RedirectResponse
     {
         $data = $request->validated();
+        $hasTags = array_key_exists('tags', $data);
+        $tags = $data['tags'] ?? [];
+        unset($data['tags']);
+
         $data['updated_by'] = $request->user()->id;
 
         if (empty($data['slug'])) {
@@ -104,6 +120,10 @@ class LessonController extends Controller
         }
 
         $lesson->update($data);
+
+        if ($hasTags) {
+            $lesson->tags()->sync($tags);
+        }
 
         return redirect()
             ->route('admin.learning-paths.edit', $learningPath)

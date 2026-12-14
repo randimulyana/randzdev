@@ -78,10 +78,17 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans antialiased bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 flex flex-col min-h-screen transition-colors duration-200">
+        @php
+            $headerProfile = config('portfolio.profile', []);
+            $headerRawCvUrl = $headerProfile['cv_url'] ?? null;
+            $headerCvUrl = is_string($headerRawCvUrl) ? trim($headerRawCvUrl) : '';
+            $hasHeaderCvUrl = $headerCvUrl !== '' && \Illuminate\Support\Str::startsWith($headerCvUrl, ['http://', 'https://', '/']);
+        @endphp
+
         <!-- Navigation -->
-        <header x-data="{ mobileMenuOpen: false }"
-                @keydown.escape.window="mobileMenuOpen = false"
-                class="bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm border-b border-gray-200 dark:border-gray-800 sticky top-0 z-30 transition-colors duration-200">
+        <header x-data="{ mobileMenuOpen: false, aboutMenuOpen: false }"
+                @keydown.escape.window="mobileMenuOpen = false; aboutMenuOpen = false"
+                class="print-hidden bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm border-b border-gray-200 dark:border-gray-800 sticky top-0 z-30 transition-colors duration-200">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex justify-between h-16 items-center">
                     <div class="flex items-center space-x-8">
@@ -95,10 +102,63 @@
                                class="relative transition {{ request()->routeIs('home') ? 'font-semibold text-gray-900 after:absolute after:-bottom-0.5 after:left-0 after:h-0.5 after:w-full after:rounded-full after:bg-gradient-to-r after:from-violet-500 after:to-indigo-500 dark:text-white' : 'text-gray-600 dark:text-gray-300 hover:text-violet-600 dark:hover:text-violet-300' }}">
                                 {{ __('Home') }}
                             </a>
-                            <a href="{{ route('about') }}"
-                               class="relative transition {{ request()->routeIs('about') ? 'font-semibold text-gray-900 after:absolute after:-bottom-0.5 after:left-0 after:h-0.5 after:w-full after:rounded-full after:bg-gradient-to-r after:from-violet-500 after:to-indigo-500 dark:text-white' : 'text-gray-600 dark:text-gray-300 hover:text-violet-600 dark:hover:text-violet-300' }}">
-                                {{ __('About') }}
-                            </a>
+                            <div class="relative" @mouseenter="aboutMenuOpen = true" @mouseleave="aboutMenuOpen = false">
+                                <button type="button"
+                                        @click="aboutMenuOpen = ! aboutMenuOpen"
+                                        :aria-expanded="aboutMenuOpen.toString()"
+                                        aria-haspopup="true"
+                                        aria-controls="about-dropdown"
+                                        class="relative inline-flex items-center gap-1 transition {{ request()->routeIs('about') || request()->routeIs('certificates.*') ? 'font-semibold text-gray-900 after:absolute after:-bottom-0.5 after:left-0 after:h-0.5 after:w-full after:rounded-full after:bg-gradient-to-r after:from-violet-500 after:to-indigo-500 dark:text-white' : 'text-gray-600 dark:text-gray-300 hover:text-violet-600 dark:hover:text-violet-300' }}">
+                                    {{ __('About') }}
+                                    <svg class="h-3.5 w-3.5 transition-transform duration-200" :class="{ 'rotate-180': aboutMenuOpen }" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                    </svg>
+                                </button>
+
+                                <div id="about-dropdown"
+                                     x-show="aboutMenuOpen"
+                                     x-cloak
+                                     x-transition:enter="transition ease-out duration-150"
+                                     x-transition:enter-start="opacity-0 translate-y-1"
+                                     x-transition:enter-end="opacity-100 translate-y-0"
+                                     x-transition:leave="transition ease-in duration-100"
+                                     x-transition:leave-start="opacity-100 translate-y-0"
+                                     x-transition:leave-end="opacity-0 translate-y-1"
+                                     class="absolute left-0 top-full pt-3 w-64">
+                                    <div class="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-2 shadow-xl shadow-gray-900/5 dark:shadow-black/30">
+                                        <a href="{{ route('about') }}#about-me" class="block rounded-lg px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-violet-50 dark:hover:bg-violet-950/60 hover:text-violet-700 dark:hover:text-violet-300 transition">
+                                            {{ __('About Me') }}
+                                        </a>
+                                        @if ($hasHeaderCvUrl)
+                                            <a href="{{ $headerCvUrl }}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-violet-50 dark:hover:bg-violet-950/60 hover:text-violet-700 dark:hover:text-violet-300 transition">
+                                                <span>{{ __('Resume / CV') }}</span>
+                                                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                                </svg>
+                                            </a>
+                                        @endif
+                                        <a href="{{ route('about') }}#experience" class="block rounded-lg px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-violet-50 dark:hover:bg-violet-950/60 hover:text-violet-700 dark:hover:text-violet-300 transition">
+                                            {{ __('Experience') }}
+                                        </a>
+                                        <a href="{{ route('about') }}#skills" class="block rounded-lg px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-violet-50 dark:hover:bg-violet-950/60 hover:text-violet-700 dark:hover:text-violet-300 transition">
+                                            {{ __('Skills') }}
+                                        </a>
+                                        <a href="{{ route('about') }}#journey" class="block rounded-lg px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-violet-50 dark:hover:bg-violet-950/60 hover:text-violet-700 dark:hover:text-violet-300 transition">
+                                            {{ __('Journey') }}
+                                        </a>
+                                        <a href="{{ route('about') }}#education" class="block rounded-lg px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-violet-50 dark:hover:bg-violet-950/60 hover:text-violet-700 dark:hover:text-violet-300 transition">
+                                            {{ __('Education') }}
+                                        </a>
+                                        <a href="{{ route('certificates.index') }}" class="block rounded-lg px-3 py-2 text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-violet-50 dark:hover:bg-violet-950/60 hover:text-violet-700 dark:hover:text-violet-300 transition">
+                                            {{ __('Certifications & Achievements') }}
+                                        </a>
+                                        <div class="my-1 border-t border-gray-100 dark:border-gray-700"></div>
+                                        <a href="{{ route('contact') }}" class="block rounded-lg px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-violet-50 dark:hover:bg-violet-950/60 hover:text-violet-700 dark:hover:text-violet-300 transition">
+                                            {{ __('Contact Me') }}
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
                             <a href="{{ route('projects.index') }}"
                                class="relative transition {{ request()->routeIs('projects.*') ? 'font-semibold text-gray-900 after:absolute after:-bottom-0.5 after:left-0 after:h-0.5 after:w-full after:rounded-full after:bg-gradient-to-r after:from-violet-500 after:to-indigo-500 dark:text-white' : 'text-gray-600 dark:text-gray-300 hover:text-violet-600 dark:hover:text-violet-300' }}">
                                 {{ __('Projects') }}
@@ -158,6 +218,15 @@
                         {{-- Theme Toggle Component --}}
                         <x-theme-toggle />
 
+                        @if ($hasHeaderCvUrl)
+                            <a href="{{ $headerCvUrl }}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="hidden lg:inline-flex items-center px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-indigo-600 text-white text-xs font-semibold shadow-sm hover:from-violet-500 hover:to-indigo-500 transition">
+                                {{ __('Resume / CV') }}
+                            </a>
+                        @endif
+
                         <div class="hidden sm:flex items-center gap-2">
                             @auth
                                 <a href="{{ route('dashboard') }}" class="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition px-2 py-1">
@@ -204,9 +273,35 @@
                         {{ __('Home') }}
                     </a>
                     <a href="{{ route('about') }}"
-                       class="block px-3 py-2 rounded-lg transition {{ request()->routeIs('about') ? 'bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 font-semibold' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800' }}">
+                       class="block px-3 py-2 rounded-lg transition {{ request()->routeIs('about') || request()->routeIs('certificates.*') ? 'bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 font-semibold' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800' }}">
                         {{ __('About') }}
                     </a>
+                    <div class="ml-3 border-l border-gray-200 dark:border-gray-700 pl-3 space-y-1">
+                        <a href="{{ route('about') }}#about-me"
+                           class="block px-3 py-1.5 rounded-lg text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-violet-600 dark:hover:text-violet-300 transition">
+                            {{ __('About Me') }}
+                        </a>
+                        <a href="{{ route('about') }}#experience"
+                           class="block px-3 py-1.5 rounded-lg text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-violet-600 dark:hover:text-violet-300 transition">
+                            {{ __('Experience') }}
+                        </a>
+                        <a href="{{ route('about') }}#skills"
+                           class="block px-3 py-1.5 rounded-lg text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-violet-600 dark:hover:text-violet-300 transition">
+                            {{ __('Skills') }}
+                        </a>
+                        <a href="{{ route('about') }}#journey"
+                           class="block px-3 py-1.5 rounded-lg text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-violet-600 dark:hover:text-violet-300 transition">
+                            {{ __('Journey') }}
+                        </a>
+                        <a href="{{ route('about') }}#education"
+                           class="block px-3 py-1.5 rounded-lg text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-violet-600 dark:hover:text-violet-300 transition">
+                            {{ __('Education') }}
+                        </a>
+                        <a href="{{ route('certificates.index') }}"
+                           class="block px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-violet-600 dark:hover:text-violet-300 transition">
+                            {{ __('Certifications & Achievements') }}
+                        </a>
+                    </div>
                     <a href="{{ route('projects.index') }}"
                        class="block px-3 py-2 rounded-lg transition {{ request()->routeIs('projects.*') ? 'bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 font-semibold' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800' }}">
                         {{ __('Projects') }}
@@ -223,6 +318,15 @@
                        class="block px-3 py-2 rounded-lg transition {{ request()->routeIs('contact*') ? 'bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 font-semibold' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800' }}">
                         {{ __('Contact') }}
                     </a>
+
+                    @if ($hasHeaderCvUrl)
+                        <a href="{{ $headerCvUrl }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="block mx-1 mt-2 px-3 py-2 text-center rounded-lg bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-semibold hover:from-violet-500 hover:to-indigo-500 transition">
+                            {{ __('Resume / CV') }}
+                        </a>
+                    @endif
 
                     <div class="sm:hidden pt-3 mt-2 border-t border-gray-200 dark:border-gray-800 flex items-center gap-3 px-1">
                         @auth
@@ -250,7 +354,7 @@
         </main>
 
         <!-- Footer -->
-        <footer class="bg-white dark:bg-gray-950 border-t border-gray-200 dark:border-gray-800 mt-16 transition-colors duration-200">
+        <footer class="print-hidden bg-white dark:bg-gray-950 border-t border-gray-200 dark:border-gray-800 mt-16 transition-colors duration-200">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 pb-10 border-b border-gray-200 dark:border-gray-800">
                     {{-- Brand & Status Column --}}
@@ -312,6 +416,11 @@
                             <li>
                                 <a href="{{ route('about') }}" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">
                                     {{ __('About') }}
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ route('certificates.index') }}" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">
+                                    {{ __('Certificates') }}
                                 </a>
                             </li>
                             <li>

@@ -66,6 +66,30 @@
                             </div>
                         </div>
 
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <x-input-label for="module_id" :value="__('Module')" />
+                                <select id="module_id" name="module_id" class="mt-1 block w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600 rounded-md shadow-sm">
+                                    <option value="">{{ __('No module (ungrouped)') }}</option>
+                                    @foreach ($modules as $module)
+                                        <option value="{{ $module->id }}" @selected((string) old('module_id', $lesson->module_id) === (string) $module->id)>{{ $module->title }}</option>
+                                    @endforeach
+                                </select>
+                                <x-input-error class="mt-2" :messages="$errors->get('module_id')" />
+                            </div>
+
+                            <div>
+                                <x-input-label for="tags" :value="__('Tags')" />
+                                <select id="tags" name="tags[]" multiple size="5" class="mt-1 block w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600 rounded-md shadow-sm">
+                                    @foreach ($tags as $tag)
+                                        <option value="{{ $tag->id }}" @selected(in_array($tag->id, old('tags', $selectedTags), true))>{{ $tag->name }}</option>
+                                    @endforeach
+                                </select>
+                                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ __('Hold Ctrl/Cmd to select more than one tag.') }}</p>
+                                <x-input-error class="mt-2" :messages="$errors->get('tags')" />
+                            </div>
+                        </div>
+
                         <div>
                             <x-input-label for="excerpt" :value="__('Excerpt / Short Summary')" />
                             <textarea id="excerpt" name="excerpt" rows="2" class="mt-1 block w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600 rounded-md shadow-sm">{{ old('excerpt', $lesson->excerpt) }}</textarea>

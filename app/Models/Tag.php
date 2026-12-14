@@ -39,4 +39,14 @@ class Tag extends Model
     {
         return $this->belongsToMany(Post::class);
     }
+
+    /**
+     * The lessons that belong to the tag.
+     *
+     * @return BelongsToMany<Lesson, $this>
+     */
+    public function lessons(): BelongsToMany
+    {
+        return $this->belongsToMany(Lesson::class);
+    }
 }

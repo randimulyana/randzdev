@@ -22,6 +22,10 @@
     color-scheme: dark;
 }
 
+[x-cloak] {
+    display: none !important;
+}
+
 /* Markdown Content Styling */
 .markdown-content h1 {
     font-size: 2rem;
@@ -597,5 +601,36 @@
     .hero-mouse::after {
         animation: none !important;
         transform: rotate(var(--tile-rotate, 0deg)) !important;
+    }
+}
+
+/* Anchor targets clear the sticky header when jumping from table-of-contents links */
+.markdown-content :is(h1, h2, h3, h4) {
+    scroll-margin-top: 6rem;
+}
+
+/* Print layout: keep the reading content, hide navigation chrome */
+@media print {
+    .print-hidden {
+        display: none !important;
+    }
+
+    body {
+        background: #fff !important;
+        color: #111827 !important;
+    }
+
+    .markdown-content {
+        font-size: 11.5pt;
+    }
+
+    .markdown-content pre {
+        white-space: pre-wrap;
+        word-break: break-word;
+        border: 1px solid #d1d5db;
+    }
+
+    .markdown-content a {
+        text-decoration: underline;
     }
 }

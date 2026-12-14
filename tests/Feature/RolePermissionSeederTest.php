@@ -20,9 +20,9 @@ test('the seeder creates exactly the defined permissions and roles', function ()
 test('the seeder can be run repeatedly without duplicating records', function () {
     $this->seed(RolePermissionSeeder::class);
 
-    $this->assertDatabaseCount('permissions', 41);
+    $this->assertDatabaseCount('permissions', 49);
     $this->assertDatabaseCount('roles', 3);
-    $this->assertDatabaseCount('role_has_permissions', 41 + 28 + 4);
+    $this->assertDatabaseCount('role_has_permissions', 49 + 36 + 5);
 });
 
 test('admin is granted every permission', function () {
@@ -41,7 +41,9 @@ test('admin can manage everything', function (string $permission) {
 })->with([
     'posts.create', 'posts.update', 'posts.delete',
     'projects.create', 'projects.update', 'projects.delete',
+    'certificates.create', 'certificates.update', 'certificates.delete',
     'learning_paths.create', 'learning_paths.update', 'learning_paths.delete',
+    'modules.create', 'modules.update', 'modules.delete',
     'lessons.create', 'lessons.update', 'lessons.delete',
     'categories.create', 'categories.update', 'categories.delete',
     'technologies.create', 'technologies.update', 'technologies.delete',
@@ -61,7 +63,9 @@ test('author can manage content', function (string $permission) {
 })->with([
     'posts.create', 'posts.update', 'posts.delete',
     'projects.create', 'projects.update', 'projects.delete',
+    'certificates.create', 'certificates.update', 'certificates.delete',
     'learning_paths.view', 'learning_paths.create', 'learning_paths.update', 'learning_paths.delete',
+    'modules.view', 'modules.create', 'modules.update', 'modules.delete',
     'lessons.create', 'lessons.update', 'lessons.delete',
     'categories.view', 'categories.create', 'categories.update', 'categories.delete',
     'technologies.view', 'technologies.create', 'technologies.update', 'technologies.delete',
@@ -88,7 +92,7 @@ test('user can view content', function (string $permission) {
         ->and($pengguna->hasPermissionTo($permission))->toBeTrue()
         ->and($pengguna->can($permission))->toBeTrue();
 })->with([
-    'posts.view', 'projects.view', 'learning_paths.view', 'lessons.view',
+    'posts.view', 'projects.view', 'learning_paths.view', 'modules.view', 'lessons.view',
 ]);
 
 test('user cannot modify content', function (string $permission) {
@@ -99,7 +103,9 @@ test('user cannot modify content', function (string $permission) {
 })->with([
     'posts.create', 'posts.update', 'posts.delete',
     'projects.create', 'projects.update', 'projects.delete',
+    'certificates.create', 'certificates.update', 'certificates.delete',
     'learning_paths.create', 'learning_paths.update', 'learning_paths.delete',
+    'modules.create', 'modules.update', 'modules.delete',
     'lessons.create', 'lessons.update', 'lessons.delete',
     'categories.create', 'categories.update', 'categories.delete',
     'technologies.create', 'technologies.update', 'technologies.delete',

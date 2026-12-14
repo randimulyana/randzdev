@@ -53,6 +53,7 @@
                                 <tr>
                                     <th scope="col" class="px-4 py-3">{{ __('Order') }}</th>
                                     <th scope="col" class="px-6 py-3">{{ __('Title') }}</th>
+                                    <th scope="col" class="px-4 py-3">{{ __('Module') }}</th>
                                     <th scope="col" class="px-4 py-3">{{ __('Status') }}</th>
                                     <th scope="col" class="px-4 py-3">{{ __('Published At') }}</th>
                                     <th scope="col" class="px-6 py-3 text-right">{{ __('Actions') }}</th>
@@ -95,6 +96,13 @@
                                         <td class="px-6 py-4 font-medium text-gray-900 dark:text-gray-100 whitespace-nowrap">
                                             <div class="font-medium text-gray-900 dark:text-gray-100">{{ $lesson->title }}</div>
                                             <div class="text-xs text-gray-500 dark:text-gray-400 font-mono">{{ $lesson->slug }}</div>
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-xs">
+                                            @if ($lesson->module)
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-semibold">{{ $lesson->module->title }}</span>
+                                            @else
+                                                <span class="text-gray-400 dark:text-gray-500">{{ __('Ungrouped') }}</span>
+                                            @endif
                                         </td>
                                         <td class="px-4 py-4 whitespace-nowrap">
                                             @php
@@ -154,7 +162,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="5" class="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
+                                        <td colspan="6" class="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
                                             {{ __('No lessons added yet. Click "+ Add Lesson" to create the first lesson.') }}
                                         </td>
                                     </tr>

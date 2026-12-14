@@ -2,14 +2,17 @@
 
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\ContactMessageController;
 use App\Http\Controllers\LearningPathController;
 use App\Http\Controllers\LessonController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\ModuleController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\PublicBlogController;
+use App\Http\Controllers\PublicCertificateController;
 use App\Http\Controllers\PublicContactController;
 use App\Http\Controllers\PublicHomeController;
 use App\Http\Controllers\PublicLearningController;
@@ -28,6 +31,9 @@ Route::post('/locale', LocaleController::class)->name('locale.update');
 
 Route::get('/projects', [PublicProjectController::class, 'index'])->name('projects.index');
 Route::get('/projects/{project}', [PublicProjectController::class, 'show'])->name('projects.show');
+
+Route::get('/certificates', [PublicCertificateController::class, 'index'])->name('certificates.index');
+Route::get('/certificates/{certificate}', [PublicCertificateController::class, 'show'])->name('certificates.show');
 
 Route::get('/blog', [PublicBlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/{post}', [PublicBlogController::class, 'show'])->name('blog.show');
@@ -68,6 +74,9 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::patch('projects/{project}/publish', [ProjectController::class, 'publish'])->name('projects.publish');
     Route::patch('projects/{project}/unpublish', [ProjectController::class, 'unpublish'])->name('projects.unpublish');
     Route::resource('projects', ProjectController::class)->except('show');
+    Route::patch('certificates/{certificate}/publish', [CertificateController::class, 'publish'])->name('certificates.publish');
+    Route::patch('certificates/{certificate}/unpublish', [CertificateController::class, 'unpublish'])->name('certificates.unpublish');
+    Route::resource('certificates', CertificateController::class)->except('show');
     Route::resource('tags', TagController::class)->except('show');
     Route::patch('posts/{post}/publish', [PostController::class, 'publish'])->name('posts.publish');
     Route::patch('posts/{post}/unpublish', [PostController::class, 'unpublish'])->name('posts.unpublish');
@@ -75,6 +84,11 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::patch('learning-paths/{learning_path}/publish', [LearningPathController::class, 'publish'])->name('learning-paths.publish');
     Route::patch('learning-paths/{learning_path}/unpublish', [LearningPathController::class, 'unpublish'])->name('learning-paths.unpublish');
     Route::resource('learning-paths', LearningPathController::class)->except('show');
+    Route::patch('learning-paths/{learning_path}/modules/{module}/publish', [ModuleController::class, 'publish'])->name('learning-paths.modules.publish')->scopeBindings();
+    Route::patch('learning-paths/{learning_path}/modules/{module}/unpublish', [ModuleController::class, 'unpublish'])->name('learning-paths.modules.unpublish')->scopeBindings();
+    Route::patch('learning-paths/{learning_path}/modules/{module}/move-up', [ModuleController::class, 'moveUp'])->name('learning-paths.modules.move-up')->scopeBindings();
+    Route::patch('learning-paths/{learning_path}/modules/{module}/move-down', [ModuleController::class, 'moveDown'])->name('learning-paths.modules.move-down')->scopeBindings();
+    Route::resource('learning-paths.modules', ModuleController::class)->scoped()->except(['show']);
     Route::patch('learning-paths/{learning_path}/lessons/{lesson}/publish', [LessonController::class, 'publish'])->name('learning-paths.lessons.publish')->scopeBindings();
     Route::patch('learning-paths/{learning_path}/lessons/{lesson}/unpublish', [LessonController::class, 'unpublish'])->name('learning-paths.lessons.unpublish')->scopeBindings();
     Route::patch('learning-paths/{learning_path}/lessons/{lesson}/move-up', [LessonController::class, 'moveUp'])->name('learning-paths.lessons.move-up')->scopeBindings();

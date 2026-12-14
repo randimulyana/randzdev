@@ -34,6 +34,12 @@
                         </x-nav-link>
                     @endcan
 
+                    @can('viewAny', App\Models\Certificate::class)
+                        <x-nav-link :href="route('admin.certificates.index')" :active="request()->routeIs('admin.certificates.*')">
+                            {{ __('Certificates') }}
+                        </x-nav-link>
+                    @endcan
+
                     @can('viewAny', App\Models\LearningPath::class)
                         <x-nav-link :href="route('admin.learning-paths.index')" :active="request()->routeIs('admin.learning-paths.*')">
                             {{ __('Learning Paths') }}
@@ -156,6 +162,12 @@
             @can('viewAny', App\Models\Project::class)
                 <x-responsive-nav-link :href="route('admin.projects.index')" :active="request()->routeIs('admin.projects.*')">
                     {{ __('Projects') }}
+                </x-responsive-nav-link>
+            @endcan
+
+            @can('viewAny', App\Models\Certificate::class)
+                <x-responsive-nav-link :href="route('admin.certificates.index')" :active="request()->routeIs('admin.certificates.*')">
+                    {{ __('Certificates') }}
                 </x-responsive-nav-link>
             @endcan
 

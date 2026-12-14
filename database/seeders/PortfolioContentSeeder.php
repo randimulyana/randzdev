@@ -3,8 +3,10 @@
 namespace Database\Seeders;
 
 use App\Models\Category;
+use App\Models\Certificate;
 use App\Models\LearningPath;
 use App\Models\Lesson;
+use App\Models\Module;
 use App\Models\Post;
 use App\Models\Project;
 use App\Models\Tag;
@@ -36,8 +38,9 @@ class PortfolioContentSeeder extends Seeder
             $tags = $this->seedTags();
 
             $this->seedProjects($categories, $technologies);
+            $this->seedCertificates();
             $this->seedPosts($author, $categories, $tags);
-            $this->seedLearningPaths($author);
+            $this->seedLearningPaths($author, $tags);
         });
     }
 
@@ -160,6 +163,10 @@ class PortfolioContentSeeder extends Seeder
             ['name' => 'Git', 'slug' => 'git', 'icon' => 'git'],
             ['name' => 'Pest PHP', 'slug' => 'pest-php', 'icon' => 'pest'],
             ['name' => 'FrankenPHP', 'slug' => 'frankenphp', 'icon' => 'frankenphp'],
+            ['name' => 'Bootstrap', 'slug' => 'bootstrap', 'icon' => 'bootstrap'],
+            ['name' => 'Midtrans', 'slug' => 'midtrans', 'icon' => 'midtrans'],
+            ['name' => 'Nginx', 'slug' => 'nginx', 'icon' => 'nginx'],
+            ['name' => 'Railway', 'slug' => 'railway', 'icon' => 'railway'],
         ];
 
         $technologies = [];
@@ -262,6 +269,51 @@ CHALLENGES & SOLUTIONS
 
 RESULT
 Delivered a fast, SEO-ready monolith verified by hundreds of automated Pest feature tests covering authorization boundaries, upload security, public visibility, and production configuration.
+TEXT,
+                ],
+            ],
+            [
+                'category_slug' => 'web-applications',
+                'technology_slugs' => ['php', 'laravel', 'mysql', 'bootstrap', 'midtrans', 'docker', 'nginx', 'linux', 'git', 'railway'],
+                'attributes' => [
+                    'title' => 'IDonation — Midtrans Snap Donation Platform',
+                    'slug' => 'idonation-midtrans',
+                    'short_description' => 'Laravel 13 donation platform with Midtrans Snap checkout, SHA-512 verified webhooks, and a Dockerized Railway deployment built on nginx + PHP-FPM.',
+                    'thumbnail' => '/images/projects/idonation-midtrans.svg',
+                    'role' => 'Full-Stack Laravel Developer',
+                    'status' => 'completed',
+                    'repository_url' => 'https://github.com/randimulyana/idonation',
+                    'live_url' => 'https://idonation-production.up.railway.app/',
+                    'started_at' => '2026-11-24',
+                    'completed_at' => '2026-12-14',
+                    'featured' => true,
+                    'published_at' => $baseDate->copy(),
+                    'description' => <<<'TEXT'
+PROJECT OVERVIEW
+IDonation is a live donation platform built on Laravel 13 and Midtrans Snap. It started as an outdated Laravel 6 course project and was rebuilt into a tested, containerized application with a public demo running on Railway.
+
+PROBLEM
+The original prototype no longer ran cleanly on modern PHP: the legacy Veritrans SDK broke under PHP 8, donation amounts were accepted without server-side validation, and payment notifications were trusted without verifying their authenticity—making it possible to forge status changes or mismatch an amount against the wrong donation.
+
+SOLUTION
+Upgraded the application from Laravel 6 to Laravel 13 and PHP 8.3, replaced the abandoned SDK with midtrans/midtrans-php, and rebuilt the payment lifecycle around Snap tokens, unique ULID order IDs, and signed webhook notifications verified with SHA-512.
+
+KEY FEATURES
+• Server-validated donation form (name, email, category, amount) with Indonesian validation messages
+• Midtrans Snap popup checkout with sandbox support and a "Bayar" action that refreshes expired tokens for pending donations
+• Webhook endpoint that verifies signature_key and re-checks gross_amount before updating a donation status
+• Explicit donation lifecycle: pending, success, failed, and expired, with a Bootstrap 5 paginated listing
+• Multi-stage Docker image separating dependency builds from the nginx + PHP-FPM runtime
+• Entrypoint that waits for MySQL, runs migrations, caches config/routes/views, then starts Supervisor
+• Railway deployment with a managed MySQL service, /up healthcheck, and stderr logging
+
+CHALLENGES & SOLUTIONS
+• Crossed or duplicate payment notifications: generated unique DON-<ULID> order IDs, reused the same order ID when refreshing a pending token, and matched order_id plus amount on every webhook.
+• Fragile container startup: replaced runtime Composer installs with a multi-stage build and an entrypoint that waits for the database, migrates, and warms production caches.
+• Orphaned donations on gateway failure: persist the donation first, delete it when Snap token creation fails, and never call Midtrans from inside a database transaction.
+
+RESULT
+A publicly accessible demo running on Railway, covered by automated tests for form validation, Snap token creation, gateway failures, token refresh, webhook signatures, amount mismatches, and status transitions. The demo uses Midtrans sandbox mode, so visitors can walk through the full checkout flow without real charges.
 TEXT,
                 ],
             ],
@@ -405,6 +457,64 @@ TEXT,
                 ->all();
 
             $project->technologies()->sync($technologyIds);
+        }
+    }
+
+    /**
+     * Seed certifications and achievements from the configured credential list.
+     */
+    protected function seedCertificates(): void
+    {
+        $definitions = config('portfolio.certifications', []);
+        $baseDate = Carbon::now();
+
+        foreach ($definitions as $index => $definition) {
+            $name = trim((string) ($definition['name'] ?? ''));
+
+            if ($name === '') {
+                continue;
+            }
+
+            $type = Str::lower((string) ($definition['type'] ?? 'certification'));
+
+            if (! in_array($type, Certificate::TYPES, true)) {
+                $type = 'certification';
+            }
+
+            $issuedAt = null;
+
+            if (! empty($definition['period'])) {
+                try {
+                    $issuedAt = Carbon::parse($definition['period']);
+                } catch (\Throwable) {
+                    $issuedAt = null;
+                }
+            }
+
+            $expiredAt = null;
+
+            if (! empty($definition['detail']) && preg_match('/Valid until\s+(.+)/i', (string) $definition['detail'], $matches)) {
+                try {
+                    $expiredAt = Carbon::parse($matches[1]);
+                } catch (\Throwable) {
+                    $expiredAt = null;
+                }
+            }
+
+            Certificate::updateOrCreate(
+                ['slug' => Str::slug($name)],
+                [
+                    'title' => $name,
+                    'type' => $type,
+                    'issuer' => (string) ($definition['issuer'] ?? 'Independent'),
+                    'issued_at' => $issuedAt?->toDateString(),
+                    'expired_at' => $expiredAt?->toDateString(),
+                    'description' => null,
+                    'featured' => true,
+                    'sort_order' => $index,
+                    'published_at' => $baseDate->copy(),
+                ],
+            );
         }
     }
 
@@ -849,7 +959,7 @@ MD,
     /**
      * Seed structured learning paths and sequential lessons.
      */
-    protected function seedLearningPaths(User $author): void
+    protected function seedLearningPaths(User $author, array $tags): void
     {
         $baseDate = Carbon::now();
 
@@ -864,6 +974,30 @@ MD,
                     'estimated_duration' => '6 hours',
                     'status' => 'published',
                     'published_at' => $baseDate->copy()->subDays(3),
+                ],
+                'tags' => ['laravel', 'php', 'eloquent'],
+                'modules' => [
+                    [
+                        'title' => 'Laravel Request Lifecycle',
+                        'slug' => 'request-lifecycle',
+                        'type' => 'tutorial_set',
+                        'description' => 'Trace a request from routing to the response, then persist the data with Eloquent.',
+                        'lesson_slugs' => [
+                            'laravel-mvc-architecture',
+                            'routing-and-controllers',
+                            'migrations-and-eloquent',
+                        ],
+                    ],
+                    [
+                        'title' => 'Validation, Policies & Pest Tests',
+                        'slug' => 'validation-policies-testing',
+                        'type' => 'tutorial_set',
+                        'description' => 'Guard write endpoints with Form Requests and Policies, then prove the rules with Pest.',
+                        'lesson_slugs' => [
+                            'form-requests-and-blade',
+                            'policies-and-pest-testing',
+                        ],
+                    ],
                 ],
                 'lessons' => [
                     [
@@ -1088,6 +1222,38 @@ MD,
                     'status' => 'published',
                     'published_at' => $baseDate->copy()->subDays(10),
                 ],
+                'tags' => ['php', 'beginner'],
+                'modules' => [
+                    [
+                        'title' => 'PHP Syntax & Types',
+                        'slug' => 'php-syntax-and-types',
+                        'type' => 'tutorial_set',
+                        'description' => 'Start from the request cycle, then practice strict typing and null safety.',
+                        'lesson_slugs' => [
+                            'what-is-php',
+                            'variables-and-data-types',
+                        ],
+                    ],
+                    [
+                        'title' => 'Control Flow & Reusable Functions',
+                        'slug' => 'control-flow-and-functions',
+                        'type' => 'tutorial_set',
+                        'description' => 'Make decisions, loop through collections, and extract typed functions.',
+                        'lesson_slugs' => [
+                            'control-flow-conditionals-and-loops',
+                            'functions-and-reusable-code',
+                        ],
+                    ],
+                    [
+                        'title' => 'Object-Oriented PHP',
+                        'slug' => 'object-oriented-php',
+                        'type' => 'ebook',
+                        'description' => 'Model real concepts with classes, promoted constructors, and visibility modifiers.',
+                        'lesson_slugs' => [
+                            'object-oriented-php-basics',
+                        ],
+                    ],
+                ],
                 'lessons' => [
                     [
                         'title' => 'What is PHP & How Web Requests Work',
@@ -1281,6 +1447,38 @@ MD,
                     'status' => 'published',
                     'published_at' => $baseDate->copy()->subDays(18),
                 ],
+                'tags' => ['git', 'deployment'],
+                'modules' => [
+                    [
+                        'title' => 'Version Control Foundations',
+                        'slug' => 'version-control-foundations',
+                        'type' => 'tutorial_set',
+                        'description' => 'Initialize repositories safely and commit with intent.',
+                        'lesson_slugs' => [
+                            'version-control-fundamentals',
+                            'daily-commit-workflow',
+                        ],
+                    ],
+                    [
+                        'title' => 'Branching & Collaboration',
+                        'slug' => 'branching-and-collaboration',
+                        'type' => 'tutorial_set',
+                        'description' => 'Isolate work on branches and review changes through pull requests.',
+                        'lesson_slugs' => [
+                            'branching-and-merging',
+                            'github-and-pull-requests',
+                        ],
+                    ],
+                    [
+                        'title' => 'Production Git Hygiene',
+                        'slug' => 'production-git-hygiene',
+                        'type' => 'workshop',
+                        'description' => 'Keep secrets out of history and inject production configuration safely.',
+                        'lesson_slugs' => [
+                            'environment-and-git-hygiene',
+                        ],
+                    ],
+                ],
                 'lessons' => [
                     [
                         'title' => 'Version Control Fundamentals & Repository Setup',
@@ -1439,14 +1637,48 @@ MD,
                 $pathAttributes,
             );
 
+            $lessonModuleMap = [];
+
+            foreach ($track['modules'] ?? [] as $index => $moduleItem) {
+                $module = Module::updateOrCreate(
+                    [
+                        'learning_path_id' => $learningPath->id,
+                        'slug' => $moduleItem['slug'],
+                    ],
+                    [
+                        'learning_path_id' => $learningPath->id,
+                        'created_by' => $author->id,
+                        'updated_by' => $author->id,
+                        'title' => $moduleItem['title'],
+                        'slug' => $moduleItem['slug'],
+                        'description' => $moduleItem['description'],
+                        'type' => $moduleItem['type'],
+                        'order' => $index + 1,
+                        'status' => 'published',
+                        'published_at' => $pathAttributes['published_at'],
+                    ],
+                );
+
+                foreach ($moduleItem['lesson_slugs'] as $lessonSlug) {
+                    $lessonModuleMap[$lessonSlug] = $module->id;
+                }
+            }
+
+            $lessonTags = collect($track['tags'] ?? [])
+                ->map(fn (string $slug): ?int => $tags[$slug]->id ?? null)
+                ->filter()
+                ->values()
+                ->all();
+
             foreach ($track['lessons'] as $lessonItem) {
-                Lesson::updateOrCreate(
+                $lesson = Lesson::updateOrCreate(
                     [
                         'learning_path_id' => $learningPath->id,
                         'slug' => $lessonItem['slug'],
                     ],
                     [
                         'learning_path_id' => $learningPath->id,
+                        'module_id' => $lessonModuleMap[$lessonItem['slug']] ?? null,
                         'created_by' => $author->id,
                         'updated_by' => $author->id,
                         'title' => $lessonItem['title'],
@@ -1458,6 +1690,8 @@ MD,
                         'published_at' => $lessonItem['published_at'],
                     ],
                 );
+
+                $lesson->tags()->sync($lessonTags);
             }
         }
     }

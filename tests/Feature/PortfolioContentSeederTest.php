@@ -27,12 +27,13 @@ it('seeds complete portfolio, blog, and learning platform content with existing 
     expect(Category::count())->toBe(7)
         ->and(Technology::count())->toBe(16)
         ->and(Tag::count())->toBe(14)
-        ->and(Project::published()->count())->toBe(5)
-        ->and(Project::published()->where('featured', true)->count())->toBe(4)
+        ->and(Project::published()->count())->toBe(6)
+        ->and(Project::published()->where('featured', true)->count())->toBe(5)
         ->and(Post::published()->count())->toBe(6)
         ->and(LearningPath::published()->count())->toBe(3)
         ->and(Lesson::published()->count())->toBe(15)
-        ->and(Certificate::published()->count())->toBe(4)
+        ->and(Certificate::published()->count())->toBe(5)
+        ->and(Certificate::published()->where('featured', true)->count())->toBe(4)
         ->and(Hash::check('existing-secret', $admin->fresh()->password))->toBeTrue();
 
     Project::all()->each(function (Project $project): void {
@@ -52,10 +53,17 @@ it('seeds complete portfolio, blog, and learning platform content with existing 
     });
 
     Certificate::all()->each(function (Certificate $certificate): void {
-        expect($certificate->featured)->toBeTrue()
-            ->and($certificate->published_at)->not->toBeNull()
+        expect($certificate->published_at)->not->toBeNull()
             ->and(file_exists(public_path(ltrim($certificate->imageUrl(), '/'))))->toBeTrue();
     });
+
+    $courseCertificate = Certificate::where('slug', 'mengenal-pemrograman-komputer')->firstOrFail();
+
+    expect($courseCertificate->type)->toBe('course')
+        ->and($courseCertificate->issuer)->toBe('CodePolitan')
+        ->and($courseCertificate->featured)->toBeFalse()
+        ->and($courseCertificate->credential_url)->toBe('https://www.codepolitan.com/c/KBTFBS0/')
+        ->and($courseCertificate->expired_at?->toDateString())->toBe('2027-01-02');
 });
 
 it('is idempotent when run multiple times', function () {
@@ -68,8 +76,8 @@ it('is idempotent when run multiple times', function () {
     $this->assertDatabaseCount('categories', 7);
     $this->assertDatabaseCount('technologies', 16);
     $this->assertDatabaseCount('tags', 14);
-    $this->assertDatabaseCount('projects', 5);
-    $this->assertDatabaseCount('certificates', 4);
+    $this->assertDatabaseCount('projects', 6);
+    $this->assertDatabaseCount('certificates', 5);
     $this->assertDatabaseCount('posts', 6);
     $this->assertDatabaseCount('learning_paths', 3);
     $this->assertDatabaseCount('lessons', 15);
@@ -85,7 +93,7 @@ it('renders seeded content across public routes, search, and sitemap', function 
         ->assertOk()
         ->assertSee('Randz.dev — Developer Portfolio &amp; Learning Platform', false)
         ->assertSee('IDonation — Midtrans Snap Donation Platform')
-        ->assertSee('SIM-PKL — School Internship Management System')
+        ->assertSee('HR App — Human Resource Management System')
         ->assertSee('Laravel Web Engineering Essentials')
         ->assertSee('Building Thin Controllers &amp; Clean Authorization in Laravel 13', false);
 
@@ -98,6 +106,12 @@ it('renders seeded content across public routes, search, and sitemap', function 
         ->assertOk()
         ->assertSee('IDonation — Midtrans Snap Donation Platform')
         ->assertSee('https://idonation-production.up.railway.app/', false)
+        ->assertSee('PROJECT OVERVIEW');
+
+    $this->get(route('projects.show', 'hr-app'))
+        ->assertOk()
+        ->assertSee('HR App — Human Resource Management System')
+        ->assertSee('https://hr-app.up.railway.app', false)
         ->assertSee('PROJECT OVERVIEW');
 
     $this->get(route('blog.show', 'thin-controllers-clean-authorization-laravel-13'))
@@ -123,6 +137,11 @@ it('renders seeded content across public routes, search, and sitemap', function 
         ->assertSee('MikroTik Certified Network Associate (MTCNA)')
         ->assertSee('MikroTik')
         ->assertSee('Certification / Achievement Details');
+
+    $this->get(route('certificates.show', 'mengenal-pemrograman-komputer'))
+        ->assertOk()
+        ->assertSee('Mengenal Pemrograman Komputer')
+        ->assertSee('CodePolitan');
 
     $this->get(route('sitemap'))
         ->assertOk()

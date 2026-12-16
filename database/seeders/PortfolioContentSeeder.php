@@ -319,6 +319,51 @@ TEXT,
             ],
             [
                 'category_slug' => 'information-systems',
+                'technology_slugs' => ['php', 'laravel', 'mysql', 'tailwind-css', 'alpine-js', 'javascript', 'vite', 'docker', 'nginx', 'linux', 'git', 'pest-php', 'railway'],
+                'attributes' => [
+                    'title' => 'HR App — Human Resource Management System',
+                    'slug' => 'hr-app',
+                    'short_description' => 'Laravel 11 HR management system with role-based dashboards, GPS-tagged attendance, leave workflows, tasks, and payroll—containerized with nginx + PHP-FPM and deployed on Railway.',
+                    'thumbnail' => '/images/projects/hr-app.svg',
+                    'role' => 'Full-Stack Laravel Developer',
+                    'status' => 'completed',
+                    'repository_url' => 'https://github.com/randimulyana/hr-app',
+                    'live_url' => 'https://hr-app.up.railway.app',
+                    'started_at' => '2026-12-02',
+                    'completed_at' => '2026-12-16',
+                    'featured' => true,
+                    'published_at' => $baseDate->copy(),
+                    'description' => <<<'TEXT'
+PROJECT OVERVIEW
+HR App is a human resource management platform built with Laravel 11, MySQL, Tailwind CSS, and Alpine.js. It gives HR a single workspace for employees, departments, roles, attendance, tasks, payroll, and leave requests, while every employee gets a self-service dashboard scoped to their own records.
+
+PROBLEM
+Small teams often track attendance in spreadsheets, leave requests over chat, and payroll in separate files. That makes it hard to enforce one attendance record per day, prevent overlapping leave, keep employee logins in sync with HR records, and trust monthly attendance recaps.
+
+SOLUTION
+Built a server-rendered Laravel monolith with six role types (HR, Manager, Developer, Salesperson, Finance, Operations). A session-backed employee context resolves the authenticated user's employee and role on every request; route middleware and policies guard HR-only resources while employees only see their own attendance, tasks, payroll slips, and leave requests.
+
+KEY FEATURES
+• Role-based dashboards with HR-wide statistics and employee self-service cards backed by six-month presence and payroll charts
+• Attendance check-in/check-out with optional browser geolocation, a configurable late cutoff, late-minute calculation, and computed work duration
+• HR attendance workspace with month/status filters, summary cards, per-employee monthly recap, CSV export, and one-click generation of missing absent records
+• Leave request workflow with overlap validation; confirming a request generates weekday leave attendance rows, while rejecting it removes only the rows that request created
+• Tasks and payroll modules where HR manages records and employees update their own task status or open their own salary slips
+• Automatic login provisioning: creating an employee creates a linked user account, and later name or email edits keep both records in sync
+• Multi-stage Docker image running nginx + PHP-FPM under Supervisor, with an entrypoint that waits for MySQL, migrates, seeds demo data once, and warms production caches
+
+CHALLENGES & SOLUTIONS
+• Keeping attendance and leave consistent: attendance is unique per employee per day, leave confirmation only fills weekdays, real check-ins are never overwritten, and manual HR edits detach generated leave rows.
+• Balancing authorization with self-service: a single employee-context middleware hydrates the employee and role into the session, while policies enforce record ownership on the server instead of hiding buttons in Blade.
+• Safe first boot on Railway: the production entrypoint waits for MySQL, runs migrations, seeds demo data only when the users table is empty, and caches config, routes, and views before starting Supervisor.
+
+RESULT
+A publicly accessible demo on Railway with seeded HR, manager, developer, salesperson, finance, and operations accounts, covered by Pest feature tests for authentication, attendance rules, profile updates, and resource authorization.
+TEXT,
+                ],
+            ],
+            [
+                'category_slug' => 'information-systems',
                 'technology_slugs' => ['php', 'laravel', 'mysql', 'tailwind-css', 'alpine-js', 'pest-php'],
                 'attributes' => [
                     'title' => 'SIM-PKL — School Internship Management System',
@@ -483,7 +528,13 @@ TEXT,
 
             $issuedAt = null;
 
-            if (! empty($definition['period'])) {
+            if (! empty($definition['issued_at'])) {
+                try {
+                    $issuedAt = Carbon::parse($definition['issued_at']);
+                } catch (\Throwable) {
+                    $issuedAt = null;
+                }
+            } elseif (! empty($definition['period'])) {
                 try {
                     $issuedAt = Carbon::parse($definition['period']);
                 } catch (\Throwable) {
@@ -493,7 +544,13 @@ TEXT,
 
             $expiredAt = null;
 
-            if (! empty($definition['detail']) && preg_match('/Valid until\s+(.+)/i', (string) $definition['detail'], $matches)) {
+            if (! empty($definition['expired_at'])) {
+                try {
+                    $expiredAt = Carbon::parse($definition['expired_at']);
+                } catch (\Throwable) {
+                    $expiredAt = null;
+                }
+            } elseif (! empty($definition['detail']) && preg_match('/Valid until\s+(.+)/i', (string) $definition['detail'], $matches)) {
                 try {
                     $expiredAt = Carbon::parse($matches[1]);
                 } catch (\Throwable) {
@@ -509,10 +566,16 @@ TEXT,
                     'issuer' => (string) ($definition['issuer'] ?? 'Independent'),
                     'issued_at' => $issuedAt?->toDateString(),
                     'expired_at' => $expiredAt?->toDateString(),
-                    'description' => null,
-                    'featured' => true,
-                    'sort_order' => $index,
-                    'published_at' => $baseDate->copy(),
+                    'credential_id' => $definition['credential_id'] ?? null,
+                    'credential_url' => $definition['credential_url'] ?? null,
+                    'image' => $definition['image'] ?? null,
+                    'document_url' => $definition['document_url'] ?? null,
+                    'description' => $definition['description'] ?? null,
+                    'featured' => $definition['featured'] ?? true,
+                    'sort_order' => $definition['sort_order'] ?? $index,
+                    'published_at' => isset($definition['published_at'])
+                        ? Carbon::parse($definition['published_at'])
+                        : $baseDate->copy(),
                 ],
             );
         }

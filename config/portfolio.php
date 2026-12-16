@@ -173,6 +173,21 @@ return [
             'detail' => null,
             'type' => 'Training',
         ],
+        [
+            'name' => 'Mengenal Pemrograman Komputer',
+            'issuer' => 'CodePolitan',
+            'period' => null,
+            'detail' => null,
+            'type' => 'Course',
+            'issued_at' => null,
+            'expired_at' => '2027-01-02',
+            'credential_url' => 'https://www.codepolitan.com/c/KBTFBS0/',
+            'document_url' => '/storage/certificates/documents/9j0fF136UIkfKlwDjN204M4PQAj06JMitToW4aQE.pdf',
+            'description' => 'tes',
+            'featured' => false,
+            'sort_order' => 0,
+            'published_at' => '2026-12-14 00:00:00',
+        ],
     ],
 
     /*
